@@ -1,0 +1,22 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
+
+class AppConfig {
+  // IMPORTANT: Set this to your computer's IPv4 address for physical mobile testing
+  // Use '10.0.2.2' for Android Emulators
+  static const String _hostIp = '10.0.2.2'; 
+
+  static String get baseUrl {
+    // kIsWeb is true when running on Chrome/Web
+    if (kIsWeb) {
+      return 'http://localhost:3000/api';
+    }
+    
+    if (Platform.isAndroid) {
+      return 'http://$_hostIp:3000/api';
+    }
+    
+    // For iOS simulators or Desktop apps
+    return 'http://localhost:3000/api';
+  }
+}
