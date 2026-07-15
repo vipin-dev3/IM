@@ -43,6 +43,12 @@ const initDB = async () => {
                 store_id INTEGER
             )
         `);
+        // Rename is_verified to email_verified if it exists from older versions
+        try {
+            await pool.query(`ALTER TABLE users RENAME COLUMN is_verified TO email_verified;`);
+        } catch (e) { /* column might already be renamed or doesn't exist */ }
+
+        await addColumnIfMissing('users', 'email_verified', 'BOOLEAN DEFAULT FALSE');
         await addColumnIfMissing('users', 'full_name', "VARCHAR(255) NOT NULL DEFAULT ''");
         await addColumnIfMissing('users', 'role', "VARCHAR(50) DEFAULT 'owner'");
         await addColumnIfMissing('users', 'updated_at', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP');
