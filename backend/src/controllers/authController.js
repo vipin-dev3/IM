@@ -19,7 +19,7 @@ function createToken(user) {
 
 exports.signUp = async (req, res) => {
     const email = String(req.body.email || '').trim().toLowerCase();
-    const { password } = req.body;
+    const { password, fullName } = req.body;
 
     if (!emailRegex.test(email)) {
         return res.status(400).json({ error: 'Please enter a valid email address.' });
@@ -33,10 +33,10 @@ exports.signUp = async (req, res) => {
         const verificationToken = crypto.randomBytes(32).toString('hex');
 
         const result = await pool.query(
-            `INSERT INTO users (email, password_hash, email_verified, verification_token, verification_sent_at)
-             VALUES ($1, $2, FALSE, $3, CURRENT_TIMESTAMP)
-             RETURNING id, email, email_verified`,
-            [email, hashedPassword, verificationToken]
+            `INSERT INTO users (full_name, email, password_hash, email_verified, verification_token, verification_sent_at)
+             VALUES ($1, $2, $3, FALSE, $4, CURRENT_TIMESTAMP)
+             RETURNING id, full_name, email, email_verified`,
+            [fullName || '', email, hashedPassword, verificationToken]
         );
 
         const user = result.rows[0];
