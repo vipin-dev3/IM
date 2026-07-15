@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/theme.dart';
 import '../core/config.dart';
+import 'ai_assistant_view.dart';
 
 class DashboardView extends StatefulWidget {
   final bool isDark;
@@ -102,6 +103,11 @@ class _DashboardViewState extends State<DashboardView> {
               ],
             ),
             const SizedBox(height: 24),
+
+            // AI Assistant Banner
+            _buildAiAssistantBanner(),
+
+            const SizedBox(height: 24),
             LayoutBuilder(
               builder: (context, constraints) {
                 int crossAxisCount = 1;
@@ -128,6 +134,71 @@ class _DashboardViewState extends State<DashboardView> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAiAssistantBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.primary, AppColors.primary.withBlue(255)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.auto_awesome, color: Colors.white, size: 28),
+              SizedBox(width: 12),
+              Text(
+                "Ask ERP Assistant",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "Query your sales and inventory data using natural language.",
+            style: TextStyle(color: Colors.white70, fontSize: 14),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AiAssistantView(isDark: widget.isDark),
+                ),
+              );
+            },
+            icon: Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
+            label: const Text("Start Chatting"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          ),
+        ],
       ),
     );
   }

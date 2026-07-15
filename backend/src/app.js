@@ -9,6 +9,7 @@ const inventoryRoutes = require('./routes/inventoryRoutes');
 const invoiceRoutes = require('./routes/invoiceRoutes');
 const posRoutes = require('./routes/posRoutes');
 const productRoutes = require('./routes/productRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 const { authenticateToken } = require('./middleware/auth');
 
 const app = express();
@@ -33,6 +34,7 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/hsn', hsnRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/pos', posRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Global Error Handler
 app.use((err, req, res, next) => {
