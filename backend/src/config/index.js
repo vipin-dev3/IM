@@ -8,6 +8,7 @@ const config = {
         password: process.env.PGPASSWORD || 'team@7',
         port: Number(process.env.PGPORT || 5432),
     },
+<<<<<<< HEAD
     // Base URL used to build the verification link sent in the email.
     // On a phone/emulator this must be your machine's LAN IP, not localhost.
     appBaseUrl: process.env.APP_BASE_URL || `http://localhost:${process.env.PORT || 3000}`,
@@ -20,6 +21,8 @@ const config = {
         pass: process.env.EMAIL_PASS || '',
         from: process.env.EMAIL_FROM || process.env.EMAIL_USER || '',
     },
+=======
+>>>>>>> 93a117a63753b89fb90509ced88980623f3359e2
 };
 
 module.exports = config;

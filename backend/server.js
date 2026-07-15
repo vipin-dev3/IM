@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 require('dotenv').config();
 
+=======
+>>>>>>> 93a117a63753b89fb90509ced88980623f3359e2
 const app = require('./src/app');
 const config = require('./src/config');
 const { initDB } = require('./src/db/schema');
