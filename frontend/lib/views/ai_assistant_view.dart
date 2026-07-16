@@ -118,7 +118,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
             Text(
               "How can I help you today?",
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppColors.textMain(widget.isDark),
               ),
@@ -128,6 +128,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
               "Ask about your sales, inventory, or product performance in plain English.",
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontSize: 13,
                 color: AppColors.textMuted(widget.isDark),
               ),
             ),

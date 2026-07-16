@@ -110,7 +110,7 @@ class _AuthViewState extends State<AuthView> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(_isLoginMode ? "Store Owner Sign In" : "Retailer Sign Up", 
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
                     const SizedBox(height: 24),
                     
                     TextFormField(

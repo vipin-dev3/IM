@@ -91,7 +91,7 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
                           'Invoice ${invoice['invoice_id']}',
                           style: TextStyle(
                             color: AppColors.textMain(widget.isDark),
-                            fontSize: 22,
+                            fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -281,7 +281,7 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
               child: Text(
                 'Billing Invoices',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 24,
                   fontWeight: FontWeight.w800,
                   color: AppColors.textMain(widget.isDark),
                 ),

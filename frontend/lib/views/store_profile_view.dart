@@ -177,13 +177,13 @@ class _StoreProfileViewState extends State<StoreProfileView> {
           if (_isEditing) _buildEditForm() else _buildStoreDetails(),
           const SizedBox(height: 40),
           Text("Inventory Analysis", 
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))
           ),
           const SizedBox(height: 16),
           _buildAnalysisCards(isMobile),
           const SizedBox(height: 40),
           Text("Inventory Summary", 
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))
           ),
           const SizedBox(height: 16),
           _buildInventoryTable(),
@@ -325,7 +325,7 @@ class _StoreProfileViewState extends State<StoreProfileView> {
               children: [
                 Text(title, style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark))),
+                Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark))),
               ],
             ),
           ),
