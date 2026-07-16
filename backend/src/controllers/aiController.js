@@ -82,7 +82,15 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
         `;
 
         const result = await model.generateContent(systemContext);
-        const aiResponse = JSON.parse(result.response.text());
+
+        let aiResponse;
+        try {
+            const responseText = result.response.text();
+            aiResponse = JSON.parse(responseText);
+        } catch (jsonError) {
+            console.error("Gemini failed to return valid JSON. Raw output:", result.response.text());
+            return res.status(500).json({ error: "AI Assistant failed to generate a valid response structure. Try again." });
+        }
 
         if (aiResponse.error === "INVALID_REQUEST") {
             return res.status(400).json({
@@ -102,7 +110,14 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
         }
 
         // Execute the safe query
-        const dbResult = await pool.query(sql);
+        let dbResult;
+        try {
+            dbResult = await pool.query(sql);
+        } catch (dbError) {
+            console.error("AI-Generated SQL execution failed. Query:", sql);
+            console.error("Database error message:", dbError.message);
+            return res.status(500).json({ error: `Database failed to execute AI query: ${dbError.message}` });
+        }
 
         // Efficiency Tip: We could do a second summary call based on DATA,
         // but for cost-effectiveness, we'll use the AI's initial explanation
@@ -124,7 +139,14 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("AI Assistant refined error:", error.message);
-        res.status(500).json({ error: "An unexpected error occurred in the AI Engine." });
+        // Log detailed error for the developer to see in terminal
+        console.error("AI Assistant refined error:", error);
+
+        // Handle common API errors (like invalid key)
+        if (error.message.includes("API key")) {
+            return res.status(500).json({ error: "The provided GEMINI_API_KEY is invalid or has expired." });
+        }
+
+        res.status(500).json({ error: "An unexpected error occurred in the AI Engine. Please check your backend console logs for more details." });
     }
 };
