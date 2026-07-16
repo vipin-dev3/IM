@@ -54,7 +54,7 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
     }
 
     try {
-        // Try to use the standard gemini-1.5-flash model
+        // Optimized for the latest Gemini 1.5 Flash model
         const model = genAI.getGenerativeModel({
             model: "gemini-1.5-flash",
             generationConfig: { responseMimeType: "application/json" }
@@ -146,9 +146,9 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
         let userErrorMessage = "An unexpected error occurred in the AI Engine.";
 
         if (error.message.includes("API key")) {
-            userErrorMessage = "The provided GEMINI_API_KEY is invalid or has expired. Standard keys start with 'AIza'.";
+            userErrorMessage = "The provided GEMINI_API_KEY is invalid. Please double check the key in your .env file.";
         } else if (error.message.includes("404") || error.message.includes("not found")) {
-            userErrorMessage = "Model not found or API version mismatch. Please verify your API Key and that it has access to 'gemini-1.5-flash' in Google AI Studio.";
+            userErrorMessage = "Model Error: The model 'gemini-1.5-flash' was not found. If your key is new, it may take a few minutes to activate, or you may need to enable the 'Generative Language API' in Google Cloud Console.";
         } else if (error.message.includes("fetch failed") || error.message.includes("ENOTFOUND")) {
             userErrorMessage = "Backend could not connect to Google AI services. Please check server internet connection.";
         } else {
