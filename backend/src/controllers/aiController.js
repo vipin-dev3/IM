@@ -142,11 +142,17 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
         // Log detailed error for the developer to see in terminal
         console.error("AI Assistant refined error:", error);
 
-        // Handle common API errors (like invalid key)
+        // Return a more descriptive error to the frontend for easier debugging
+        let userErrorMessage = "An unexpected error occurred in the AI Engine.";
+
         if (error.message.includes("API key")) {
-            return res.status(500).json({ error: "The provided GEMINI_API_KEY is invalid or has expired." });
+            userErrorMessage = "The provided GEMINI_API_KEY is invalid or has expired. Please use a valid key starting with 'AIza'.";
+        } else if (error.message.includes("fetch failed") || error.message.includes("ENOTFOUND")) {
+            userErrorMessage = "Backend could not connect to Google AI services. Please check server internet connection.";
+        } else {
+            userErrorMessage = `AI Error Details: ${error.message}`;
         }
 
-        res.status(500).json({ error: "An unexpected error occurred in the AI Engine. Please check your backend console logs for more details." });
+        res.status(500).json({ error: userErrorMessage });
     }
 };
