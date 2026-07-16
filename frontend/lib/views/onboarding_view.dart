@@ -49,7 +49,7 @@ class OnboardingView extends StatelessWidget {
                     Text(
                       "IMA",
                       style: TextStyle(
-                        fontSize: 42,
+                        fontSize: 32,
                         fontWeight: FontWeight.w900,
                         color: AppColors.primary,
                         letterSpacing: 0.5,
@@ -61,7 +61,7 @@ class OnboardingView extends StatelessWidget {
                       "Inventory Management Application",
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         color: Colors.grey,
                         fontWeight: FontWeight.w500,
                       ),
@@ -115,7 +115,7 @@ class OnboardingView extends StatelessWidget {
                   child: const Text(
                     "Get Started",
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -144,7 +144,7 @@ class OnboardingView extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Color(0xFF0F172A),
             ),

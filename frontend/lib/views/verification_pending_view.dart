@@ -42,7 +42,7 @@ class VerificationPendingView extends StatelessWidget {
                   "Verify Your Email",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: 24,
                     fontWeight: FontWeight.w900,
                     color: AppColors.textMain(isDark),
                     letterSpacing: -1,
@@ -51,7 +51,7 @@ class VerificationPendingView extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   "We've sent a verification link to:",
-                  style: TextStyle(color: AppColors.textMuted(isDark), fontSize: 16),
+                  style: TextStyle(color: AppColors.textMuted(isDark), fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -59,7 +59,7 @@ class VerificationPendingView extends StatelessWidget {
                   style: TextStyle(
                     color: AppColors.textMain(isDark),
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                    fontSize: 16,
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -95,7 +95,7 @@ class VerificationPendingView extends StatelessWidget {
                     onPressed: onGoToLogin,
                     child: const Text(
                       "Back to Sign In",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -115,7 +115,7 @@ class VerificationPendingView extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+            style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
           ),
         ),
       ],

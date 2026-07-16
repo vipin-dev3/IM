@@ -103,7 +103,7 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
                   "Register Your Store",
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 36,
+                    fontSize: 24,
                     fontWeight: FontWeight.w900,
                     color: AppColors.textMain(widget.isDark),
                     letterSpacing: -1,
@@ -113,7 +113,7 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
                 Text(
                   "Set up your isolated business environment",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textMuted(widget.isDark), fontWeight: FontWeight.w500, fontSize: 16),
+                  style: TextStyle(color: AppColors.textMuted(widget.isDark), fontWeight: FontWeight.w500, fontSize: 14),
                 ),
                 const SizedBox(height: 48),
                 Container(
@@ -152,7 +152,7 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
                             onPressed: _isLoading ? null : _submit,
                             child: _isLoading
                                 ? const CircularProgressIndicator(color: Colors.white)
-                                : const Text("Complete Setup", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                : const Text("Complete Setup", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                           ),
                         ),
                       ],
