@@ -32,7 +32,6 @@ class _AiAssistantViewState extends State<AiAssistantView> {
         'text': text,
         'isUser': isUser,
         'response': response,
-        'timestamp': DateTime.now(),
       });
     });
     
@@ -62,7 +61,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     } catch (e) {
       _addMessage("Sorry, I encountered an error: ${e.toString()}", false);
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -86,8 +85,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                     padding: const EdgeInsets.all(16),
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
-                      final msg = _messages[index];
-                      return _buildChatBubble(msg);
+                      return _buildChatBubble(_messages[index]);
                     },
                   ),
           ),
@@ -107,38 +105,22 @@ class _AiAssistantViewState extends State<AiAssistantView> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.auto_awesome,
-              size: 64,
-              color: AppColors.primary,
-            ),
+            Icon(Icons.auto_awesome, size: 64, color: AppColors.primary),
             const SizedBox(height: 24),
-            Text(
-              "How can I help you today?",
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textMain(widget.isDark),
-              ),
-            ),
+            Text("How can I help you today?", 
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
             const SizedBox(height: 16),
-            Text(
-              "Ask about your sales, inventory, or product performance in plain English.",
+            Text("Ask about your sales, inventory, or product performance in plain English.",
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textMuted(widget.isDark),
-              ),
-            ),
+              style: TextStyle(fontSize: 13, color: AppColors.textMuted(widget.isDark))),
             const SizedBox(height: 32),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: _suggestedQueries.map((query) => ActionChip(
-                label: Text(query),
+                label: Text(query, style: const TextStyle(fontSize: 12)),
                 onPressed: () => _handleQuery(query),
                 backgroundColor: AppColors.surface(widget.isDark),
                 labelStyle: TextStyle(color: AppColors.primary),
@@ -151,64 +133,45 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   }
 
   Widget _buildChatBubble(Map<String, dynamic> msg) {
-    final bool isUser = msg['isUser'];
+    final bool isUser = msg['isUser'] ?? false;
     final AiResponse? response = msg['response'];
+    final String text = msg['text'] ?? '';
 
-    return Column(
-      crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.8,
-          ),
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isUser 
-                ? AppColors.primary 
-                : AppColors.surface(widget.isDark),
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(16),
-              topRight: const Radius.circular(16),
-              bottomLeft: Radius.circular(isUser ? 16 : 0),
-              bottomRight: Radius.circular(isUser ? 0 : 16),
-            ),
-            boxShadow: [
-              if (!isUser)
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 5,
-                  offset: const Offset(0, 2),
-                ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                msg['text'],
-                style: TextStyle(
-                  color: isUser ? Colors.white : AppColors.textMain(widget.isDark),
-                ),
-              ),
-              if (!isUser && response != null && response.data.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 16.0),
-                  child: _buildDataVisual(response),
-                ),
-            ],
-          ),
+    return Align(
+      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        maxWidth: MediaQuery.of(context).size.width * 0.85,
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isUser ? AppColors.primary : AppColors.surface(widget.isDark),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            if (!isUser)
+              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
+          ],
         ),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(text, style: TextStyle(color: isUser ? Colors.white : AppColors.textMain(widget.isDark), fontSize: 13)),
+            if (!isUser && response != null && response.data.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16.0),
+                child: _buildDataVisual(response),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildDataVisual(AiResponse response) {
-    if (response.data.isEmpty) return const SizedBox.shrink();
+    final data = response.data;
+    if (data.isEmpty) return const SizedBox.shrink();
 
-    // Limit to 5 rows for the preview
-    final displayData = response.data.take(10).toList();
-    final columns = response.data.first.keys.toList();
+    final displayData = data.take(10).toList();
+    final columns = (data.first as Map<String, dynamic>).keys.toList();
 
     return Container(
       decoration: BoxDecoration(
@@ -219,21 +182,15 @@ class _AiAssistantViewState extends State<AiAssistantView> {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          headingRowHeight: 40,
-          dataRowMaxHeight: 40,
-          columnSpacing: 20,
+          headingRowHeight: 35,
+          dataRowMaxHeight: 35,
+          columnSpacing: 15,
           columns: columns.map((col) => DataColumn(
-            label: Text(
-              col.toString().toUpperCase(),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            ),
+            label: Text(col.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10)),
           )).toList(),
           rows: displayData.map((row) => DataRow(
             cells: columns.map((col) => DataCell(
-              Text(
-                row[col]?.toString() ?? '-',
-                style: const TextStyle(fontSize: 12),
-              ),
+              Text(row[col]?.toString() ?? '-', style: const TextStyle(fontSize: 10)),
             )).toList(),
           )).toList(),
         ),
@@ -246,17 +203,16 @@ class _AiAssistantViewState extends State<AiAssistantView> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface(widget.isDark),
-        border: Border(
-          top: BorderSide(color: AppColors.border(widget.isDark)),
-        ),
+        border: Border(top: BorderSide(color: AppColors.border(widget.isDark))),
       ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: _queryController,
+              style: TextStyle(color: AppColors.textMain(widget.isDark), fontSize: 14),
               decoration: const InputDecoration(
-                hintText: "Ask anything about your store...",
+                hintText: "Ask anything...",
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
