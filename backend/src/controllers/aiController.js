@@ -1,121 +1,130 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const pool = require("../db/pool");
 
-// Initialize Gemini API (User must provide GEMINI_API_KEY in .env)
+// Initialize Gemini API
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
 /**
- * Validates that the query is read-only and safe.
+ * Validates that the generated SQL is read-only and safe.
+ * Principle of Least Privilege: Blocks all DML/DDL operations at the app level.
  */
-function isValidReadOnlyQuery(sql) {
+function validateSQL(sql) {
     const forbiddenKeywords = [
         "INSERT", "UPDATE", "DELETE", "DROP", "TRUNCATE", "ALTER", "CREATE",
-        "GRANT", "REVOKE", "EXEC", "EXECUTE"
+        "GRANT", "REVOKE", "EXEC", "EXECUTE", "MERGE", "CALL"
     ];
 
     const normalizedSql = sql.trim().toUpperCase();
 
-    // Must start with SELECT or WITH
+    // 1. Must start with SELECT or WITH
     if (!normalizedSql.startsWith("SELECT") && !normalizedSql.startsWith("WITH")) {
-        return false;
+        throw new Error("Security Violation: Only SELECT queries are allowed.");
     }
 
-    // Check for forbidden keywords as whole words
+    // 2. Check for forbidden keywords as whole words to avoid false positives (e.g., 'updated_at')
     for (const keyword of forbiddenKeywords) {
         const regex = new RegExp(`\\b${keyword}\\b`, "i");
         if (regex.test(sql)) {
-            return false;
+            throw new Error(`Security Violation: Forbidden keyword '${keyword}' detected.`);
         }
+    }
+
+    // 3. Block multiple statements to prevent SQL Injection
+    if (sql.includes(";")) {
+        throw new Error("Security Violation: Multiple statements or semi-colons are not allowed.");
     }
 
     return true;
 }
 
 /**
- * Handle natural language query to BI insights.
+ * Optimized Handle for Natural Language Query.
+ * Uses JSON mode for efficiency (one LLM call for SQL and explanation).
  */
 exports.handleNaturalLanguageQuery = async (req, res) => {
     const { prompt } = req.body;
     const { store_id } = req.user;
 
     if (!prompt) {
-        return res.status(400).json({ error: "Prompt is required." });
+        return res.status(400).json({ error: "Query prompt is required." });
     }
 
-    if (!process.env.GEMINI_API_KEY) {
-        return res.status(503).json({ error: "AI Assistant is not configured. Please set GEMINI_API_KEY." });
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === "") {
+        return res.status(503).json({ error: "AI Assistant is not configured. GEMINI_API_KEY is missing." });
     }
 
     try {
-        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        const model = genAI.getGenerativeModel({
+            model: "gemini-1.5-flash",
+            generationConfig: { responseMimeType: "application/json" }
+        });
 
-        const schemaContext = `
-        You are a SQL expert for an ERP Inventory system.
-        The database is PostgreSQL.
-        Current Store ID: ${store_id}
+        const systemContext = `
+        You are a PostgreSQL expert for an ERP Inventory Management System.
+        Current Tenant Context: store_id = ${store_id}
 
-        Tables:
-        1. products (product_code PRIMARY KEY, gtin, product_name, brand, category_id, sub_category_id, hsn_code, uom, sku, cost, mrp, store_id)
-        2. inventory (inventory_id PRIMARY KEY, product_code REFERENCES products, quantity, tray_id, location_id, store_id)
-        3. sales_header (invoice_id PRIMARY KEY, store_id, total_amount, payment_method, created_at)
-        4. sales_line_items (line_id PRIMARY KEY, invoice_id REFERENCES sales_header, sku, product_code, qty, mrp, discount, tax_value, sales_value)
-        5. hsn_master (hsnid PRIMARY KEY, category, hsn_code, gst_rate, store_id)
+        Database Schema:
+        1. products (product_code, product_name, brand, category_id, sku, mrp, store_id)
+        2. inventory (inventory_id, product_code, quantity, location_id, store_id)
+        3. sales_header (invoice_id, total_amount, created_at, store_id)
+        4. sales_line_items (line_id, invoice_id, product_code, qty, mrp, sales_value)
+        5. hsn_master (hsnid, category, hsn_code, gst_rate, store_id)
 
-        Rules:
-        - Generate ONLY the SQL query. No markdown, no explanation.
-        - ALWAYS filter by store_id = ${store_id} where applicable.
-        - The query MUST be read-only (SELECT).
-        - If multiple tables are needed, use appropriate JOINs.
-        - For time-based queries (e.g., 'last month'), use CURRENT_DATE and INTERVAL.
-        - If the prompt is not related to the schema or asks for destructive actions, return 'ERROR: INVALID_QUERY'.
+        Constraints:
+        - Return ONLY JSON: { "sql": "string", "explanation": "string" }
+        - ALWAYS filter by store_id = ${store_id} in every query or join.
+        - The "sql" must be a valid PostgreSQL SELECT statement.
+        - The "explanation" should be a brief human-readable summary of what the query is looking for.
+        - For relative dates (e.g. 'last week'), use CURRENT_DATE and INTERVAL.
+        - If the user asks for anything destructive or unrelated, return { "error": "INVALID_REQUEST" }.
 
         User Question: "${prompt}"
         `;
 
-        const result = await model.generateContent(schemaContext);
-        const response = await result.response;
-        let sql = response.text().trim();
+        const result = await model.generateContent(systemContext);
+        const aiResponse = JSON.parse(result.response.text());
 
-        // Remove markdown formatting if present
-        sql = sql.replace(/```sql/g, "").replace(/```/g, "").trim();
-
-        if (sql.startsWith("ERROR:")) {
+        if (aiResponse.error === "INVALID_REQUEST") {
             return res.status(400).json({
-                answer: "I couldn't quite map that to our database. Try rephrasing your question to look for specific metrics like 'sales last week' or 'current stock level'.",
-                error: "Invalid query generated by AI."
+                answer: "I couldn't map that to our database. Try asking about sales, stock levels, or product performance.",
+                error: "Invalid request detected by AI."
             });
         }
 
-        if (!isValidReadOnlyQuery(sql)) {
-            console.error("Blocked potentially harmful SQL:", sql);
-            return res.status(400).json({ error: "Security Violation: The generated query was blocked." });
+        const sql = aiResponse.sql;
+
+        // Apply Security Guardrails
+        try {
+            validateSQL(sql);
+        } catch (securityError) {
+            console.error("SQL Security Blocked:", securityError.message);
+            return res.status(403).json({ error: securityError.message });
         }
 
-        // Execute the query
+        // Execute the safe query
         const dbResult = await pool.query(sql);
 
-        // Generate conversational summary
-        const summaryPrompt = `
-        Based on the user's question: "${prompt}"
-        And the following data from the database (in JSON format):
-        ${JSON.stringify(dbResult.rows.slice(0, 10))}
+        // Efficiency Tip: We could do a second summary call based on DATA,
+        // but for cost-effectiveness, we'll use the AI's initial explanation
+        // combined with the data count for a fast response.
 
-        Provide a brief, conversational summary of the results (1-2 sentences).
-        If the data is empty, say no records were found.
-        `;
-
-        const summaryResult = await model.generateContent(summaryPrompt);
-        const summaryResponse = await summaryResult.response;
-        const answer = summaryResponse.text().trim();
+        let answer = aiResponse.explanation;
+        if (dbResult.rows.length === 0) {
+            answer = "I found no records matching your request.";
+        } else if (dbResult.rows.length === 1 && Object.values(dbResult.rows[0])[0] !== null) {
+            // If it's a single value (like a count or sum), use it in the answer
+            const val = Object.values(dbResult.rows[0])[0];
+            answer = `The result is ${val}. (${aiResponse.explanation})`;
+        }
 
         res.json({
             answer,
             data: dbResult.rows,
-            query: sql // Optional: for debugging, might want to remove in production
+            query: sql
         });
 
     } catch (error) {
-        console.error("AI Assistant Error:", error);
-        res.status(500).json({ error: "An error occurred while processing your request with the AI Assistant." });
+        console.error("AI Assistant refined error:", error.message);
+        res.status(500).json({ error: "An unexpected error occurred in the AI Engine." });
     }
 };
