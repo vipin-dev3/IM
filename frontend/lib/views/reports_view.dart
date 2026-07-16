@@ -62,7 +62,7 @@ class ReportsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Insights & Reports", style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.textMain(isDark), letterSpacing: -1)),
+          Text("Insights & Reports", style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textMain(isDark), letterSpacing: -1)),
           const SizedBox(height: 32),
           isMobile 
             ? Column(children: cards) 
@@ -99,9 +99,9 @@ class ReportsView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textMain(isDark))),
+                      Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textMain(isDark))),
                       const SizedBox(height: 4),
-                      Text(subtitle, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textMuted(isDark))),
+                      Text(subtitle, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textMuted(isDark))),
                     ],
                   )
                 ),

@@ -208,7 +208,7 @@ class _AddProductViewState extends State<AddProductView> {
             children: [
               Text(
                 widget.productData == null ? "Add New Product" : "Edit Product", 
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -1)
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -1)
               ),
               if (widget.productData != null)
                 TextButton.icon(
@@ -298,7 +298,7 @@ class _AddProductViewState extends State<AddProductView> {
                           onPressed: _isLoading ? null : _submitData,
                           child: _isLoading 
                             ? const CircularProgressIndicator(color: Colors.white) 
-                            : Text(widget.productData == null ? "Register Product" : "Save Changes", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                            : Text(widget.productData == null ? "Register Product" : "Save Changes", style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                         ),
                       )
                     ],
@@ -315,7 +315,7 @@ class _AddProductViewState extends State<AddProductView> {
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary)),
+      child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
     );
   }
 

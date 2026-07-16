@@ -397,15 +397,15 @@ class _PosViewState extends State<PosView> {
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text(item['product_name']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                              Text('SKU: ${item['sku']}', style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark), fontFamily: 'Courier')),
+                                              Text(item['product_name']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                              Text('SKU: ${item['sku']}', style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark), fontFamily: 'Courier')),
                                             ],
                                           ),
                                         ),
                                         Column(
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           children: [
-                                            Text('Rs.${(_discountedUnitPrice(item) * _qtyOf(item)).toStringAsFixed(2)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.primary)),
+                                            Text('Rs.${(_discountedUnitPrice(item) * _qtyOf(item)).toStringAsFixed(2)}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.primary)),
                                             Text('+ ${item['gst_rate']}% VAT', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.orange)),
                                           ],
                                         ),
@@ -494,8 +494,8 @@ class _PosViewState extends State<PosView> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('TOTAL', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textMain(widget.isDark), letterSpacing: 1.2)),
-                            Text('Rs.${_grandTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: Color(0xFF1E3A8A))),
+                            Text('TOTAL', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textMain(widget.isDark), letterSpacing: 1.2)),
+                            Text('Rs.${_grandTotal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF1E3A8A))),
                           ],
                         ),
                         const SizedBox(height: 32),
@@ -522,7 +522,7 @@ class _PosViewState extends State<PosView> {
                                 child: ElevatedButton(
                                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E3A8A), foregroundColor: Colors.white, shape: const StadiumBorder(), padding: const EdgeInsets.symmetric(vertical: 20)),
                                   onPressed: _isLoading ? null : _processCheckout,
-                                  child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('GENERATE BILL', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                                  child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('GENERATE BILL', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                                 ),
                               ),
                             ),

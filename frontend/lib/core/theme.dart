@@ -32,26 +32,26 @@ class AppColors {
 
   // Text Styles
   static TextStyle h1(bool isDark) => TextStyle(
-    fontSize: 32, 
+    fontSize: 24, 
     fontWeight: FontWeight.w800, 
     color: textMain(isDark), 
     letterSpacing: -0.5
   );
 
   static TextStyle h2(bool isDark) => TextStyle(
-    fontSize: 24, 
+    fontSize: 20, 
     fontWeight: FontWeight.w700, 
     color: textMain(isDark), 
     letterSpacing: -0.5
   );
 
   static TextStyle body(bool isDark) => TextStyle(
-    fontSize: 14, 
+    fontSize: 13, 
     color: textMain(isDark)
   );
 
   static TextStyle muted(bool isDark) => TextStyle(
-    fontSize: 13, 
+    fontSize: 12,
     color: textMuted(isDark),
     fontWeight: FontWeight.w500
   );

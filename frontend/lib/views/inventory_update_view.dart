@@ -211,9 +211,9 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Add Inventory", style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -1)),
+                      Text("Add Inventory", style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -1)),
                       const SizedBox(height: 8),
-                      Text("Scan a barcode to assign physical stock.", style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 16, fontWeight: FontWeight.w500)),
+                      Text("Scan a barcode to assign physical stock.", style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 14, fontWeight: FontWeight.w500)),
                     ],
                   ),
                   if (_offlineBox.isNotEmpty)
@@ -321,7 +321,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                                           _searchResults.first['product_name'] ?? 'Unknown Product',
                                           style: TextStyle(
                                             fontWeight: FontWeight.w900,
-                                            fontSize: 20,
+                                            fontSize: 18,
                                             color: AppColors.textMain(widget.isDark),
                                           ),
                                         ),
@@ -387,7 +387,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                             ),
                             child: _isSubmitting 
                               ? const CircularProgressIndicator(color: Colors.white)
-                              : const Text('Confirm Intake', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                              : const Text('Confirm Intake', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                           ),
                         )
                       ],

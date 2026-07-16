@@ -163,7 +163,7 @@ class _LoginPageState extends State<LoginPage> {
                       "IMA",
                       style: TextStyle(
                         color: AppColors.primary,
-                        fontSize: 36,
+                        fontSize: 28,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.5,
                       ),
@@ -184,14 +184,14 @@ class _LoginPageState extends State<LoginPage> {
                           title,
                           style: TextStyle(
                             color: AppColors.textMain(widget.isDark),
-                            fontSize: 32,
+                            fontSize: 24,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           _isSignUpMode ? "Start managing your retail store efficiently" : "Login to continue your journey",
-                          style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 16),
+                          style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 14),
                         ),
                       ],
                     ),
@@ -335,7 +335,7 @@ class _LoginPageState extends State<LoginPage> {
                             onPressed: _isLoading ? null : _submit,
                             child: _isLoading
                                 ? const CircularProgressIndicator(color: Colors.white)
-                                : Text(actionLabel, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+                                : Text(actionLabel, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                           ),
                         ),
                         const SizedBox(height: 24),

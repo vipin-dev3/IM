@@ -168,7 +168,7 @@ class _DashboardViewState extends State<DashboardView> {
                 "Ask ERP Assistant",
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -228,12 +228,12 @@ class _DashboardViewState extends State<DashboardView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, 
-                  style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 13, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 12, fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(value, 
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -0.5)
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -0.5)
                 ),
               ],
             ),
