@@ -160,11 +160,11 @@ class _DashboardViewState extends State<DashboardView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.auto_awesome, color: Colors.white, size: 28),
-              SizedBox(width: 12),
-              Text(
+              Image.asset('assets/images/ai_logo.png', width: 32, height: 32),
+              const SizedBox(width: 12),
+              const Text(
                 "Ask ERP Assistant",
                 style: TextStyle(
                   color: Colors.white,

@@ -54,7 +54,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
     }
   }
 
-  void _showHsnDialog([Map<String, dynamic>? existingHsn]) {
+  void _showHsnDialog([Map<String, dynamic>? existingHsn, String? productName]) {
     final catController = TextEditingController(text: existingHsn?['category'] ?? '');
     final typeController = TextEditingController(text: existingHsn?['product_sub_type'] ?? '');
     final codeController = TextEditingController(text: existingHsn?['hsn_code'] ?? '');
@@ -67,46 +67,8 @@ class _HsnMasterViewState extends State<HsnMasterView> {
       barrierDismissible: false,
       builder: (ctx) {
         bool isSaving = false;
-        bool isFetching = false;
         return StatefulBuilder(
           builder: (context, setModalState) {
-            Future<void> fetchHsnDetails() async {
-              if (codeController.text.isEmpty) return;
-              setModalState(() => isFetching = true);
-              try {
-                String? token = await _storage.read(key: 'jwt_token');
-                final response = await http.get(
-                  Uri.parse('$_baseUrl/hsn/lookup?code=${codeController.text.trim()}'),
-                  headers: {
-                    "Content-Type": "application/json",
-                    if (token != null) "Authorization": "Bearer $token"
-                  },
-                );
-
-                if (response.statusCode == 200) {
-                  final data = convert.jsonDecode(response.body);
-                  catController.text = data['category'] ?? '';
-                  typeController.text = data['product_sub_type'] ?? '';
-                  uqcController.text = data['uqc'] ?? '';
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("HSN details fetched!"), backgroundColor: Colors.green),
-                    );
-                  }
-                } else if (response.statusCode == 404) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("HSN details not found in system."), backgroundColor: Colors.orange),
-                    );
-                  }
-                }
-              } catch (e) {
-                // Ignore silently or log
-              } finally {
-                setModalState(() => isFetching = false);
-              }
-            }
-
             return AlertDialog(
               backgroundColor: AppColors.surface(widget.isDark),
               title: Text(existingHsn == null ? 'Register New HSN Code' : 'Update Tax Profile', style: TextStyle(color: AppColors.textMain(widget.isDark))),
@@ -116,6 +78,40 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (productName != null && productName.isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Identifying Tax for Product:",
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.primary,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                productName,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppColors.textMain(widget.isDark),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (existingHsn != null)
                         Container(
                           padding: const EdgeInsets.all(12),
@@ -129,40 +125,35 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                             ],
                           ),
                         ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: codeController, 
-                              style: TextStyle(color: AppColors.textMain(widget.isDark)), 
-                              decoration: InputDecoration(
-                                labelText: 'Government HSN Code *', 
-                                labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          ElevatedButton(
-                            onPressed: isFetching ? null : fetchHsnDetails,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            child: isFetching 
-                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                              : const Text("Apply"),
-                          ),
-                        ],
+                      TextField(
+                        controller: codeController, 
+                        style: TextStyle(color: AppColors.textMain(widget.isDark)), 
+                        decoration: InputDecoration(
+                          labelText: 'Government HSN Code *', 
+                          labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))
+                        ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(child: TextField(controller: catController, style: TextStyle(color: AppColors.textMain(widget.isDark)), decoration: InputDecoration(labelText: 'Category *', labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))))),
-                          const SizedBox(width: 16),
-                          Expanded(child: TextField(controller: typeController, style: TextStyle(color: AppColors.textMain(widget.isDark)), decoration: InputDecoration(labelText: 'Sub Type', labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))))),
-                        ],
+                      TextField(
+                        controller: catController, 
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        style: TextStyle(color: AppColors.textMain(widget.isDark)), 
+                        decoration: InputDecoration(
+                          labelText: 'Category *', 
+                          labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))
+                        )
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: typeController, 
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        style: TextStyle(color: AppColors.textMain(widget.isDark)), 
+                        decoration: InputDecoration(
+                          labelText: 'Sub Type', 
+                          labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))
+                        )
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -306,8 +297,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textMuted(widget.isDark),
-                                    fontFamily: 'Courier',
+                                    color: AppColors.primary,
                                   ),
                                 ),
                                 Container(
@@ -332,15 +322,17 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                               hsn['category'] ?? 'Uncategorized',
                               style: TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.bold,
                                 color: AppColors.textMain(widget.isDark),
                               ),
                             ),
+                            const SizedBox(height: 4),
                             if (hsn['product_sub_type'] != null && hsn['product_sub_type'] != '')
                               Text(
-                                hsn['product_sub_type'],
+                                "Type: ${hsn['product_sub_type']}",
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontFamily: 'Courier',
+                                  fontSize: 13,
                                   color: AppColors.textMuted(widget.isDark),
                                 ),
                               ),

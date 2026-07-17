@@ -7,10 +7,7 @@
 backend/node_modules/
 backend/*.log
 backend/*.db
-<<<<<<< HEAD
 backend/.env
-=======
->>>>>>> 93a117a63753b89fb90509ced88980623f3359e2
 
 # Flutter / Frontend
 frontend/build/

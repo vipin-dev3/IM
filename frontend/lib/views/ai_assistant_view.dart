@@ -20,9 +20,9 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   bool _isLoading = false;
 
   final List<String> _suggestedQueries = [
-    "What are my top 3 selling items?",
-    "Show items with low stock (less than 10)",
-    "What was yesterday's total sales?",
+    "What were our top 3 selling items in last month?",
+    "Show me items with less than 10 units in stock",
+    "Yesterday's total sales",
     "List products by brand",
   ];
 
@@ -105,8 +105,9 @@ class _AiAssistantViewState extends State<AiAssistantView> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.auto_awesome, size: 64, color: AppColors.primary),
+            Image.asset('assets/images/ai_logo.png', width: 120, height: 120),
             const SizedBox(height: 24),
             Text("How can I help you today?", 
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
@@ -140,7 +141,9 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        maxWidth: MediaQuery.of(context).size.width * 0.85,
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.85,
+        ),
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -170,32 +173,41 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     final data = response.data;
     if (data.isEmpty) return const SizedBox.shrink();
 
-    final displayData = data.take(10).toList();
-    final columns = (data.first as Map<String, dynamic>).keys.toList();
+    try {
+      final displayData = data.take(10).toList();
+      final columns = (data.first as Map<String, dynamic>).keys.toList();
 
-    return Container(
-      decoration: BoxDecoration(
-        color: widget.isDark ? Colors.black26 : Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border(widget.isDark)),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: DataTable(
-          headingRowHeight: 35,
-          dataRowMaxHeight: 35,
-          columnSpacing: 15,
-          columns: columns.map((col) => DataColumn(
-            label: Text(col.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10)),
-          )).toList(),
-          rows: displayData.map((row) => DataRow(
-            cells: columns.map((col) => DataCell(
-              Text(row[col]?.toString() ?? '-', style: const TextStyle(fontSize: 10)),
-            )).toList(),
-          )).toList(),
+      return Container(
+        decoration: BoxDecoration(
+          color: widget.isDark ? Colors.black26 : Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.border(widget.isDark)),
         ),
-      ),
-    );
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            headingRowHeight: 40,
+            dataRowMinHeight: 40,
+            dataRowMaxHeight: 40,
+            columnSpacing: 15,
+            columns: columns.map((col) => DataColumn(
+              label: Text(col.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10)),
+            )).toList(),
+            rows: displayData.map((row) => DataRow(
+              cells: columns.map((col) => DataCell(
+                Text(row[col]?.toString() ?? '-', style: const TextStyle(fontSize: 10)),
+              )).toList(),
+            )).toList(),
+          ),
+        ),
+      );
+    } catch (e) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 8.0),
+        child: Text("Unable to display data table: ${e.toString()}", 
+          style: const TextStyle(color: Colors.red, fontSize: 10, fontStyle: FontStyle.italic)),
+      );
+    }
   }
 
   Widget _buildInputArea() {
@@ -210,12 +222,14 @@ class _AiAssistantViewState extends State<AiAssistantView> {
           Expanded(
             child: TextField(
               controller: _queryController,
+              maxLength: 500,
               style: TextStyle(color: AppColors.textMain(widget.isDark), fontSize: 14),
               decoration: const InputDecoration(
                 hintText: "Ask anything...",
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                counterText: "", // Hide the default counter
               ),
               onSubmitted: _handleQuery,
             ),

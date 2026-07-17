@@ -51,4 +51,30 @@ class AiService {
       rethrow;
     }
   }
+
+  Future<Map<String, dynamic>> suggestProduct(String productName) async {
+    final token = await _secureStorage.read(key: 'jwt_token');
+    if (token == null) throw Exception('Not authenticated');
+
+    try {
+      final response = await http.post(
+        Uri.parse('$_baseUrl/ai/suggest-product'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({'productName': productName}),
+      ).timeout(const Duration(seconds: 15));
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        return data;
+      } else {
+        throw Exception(data['error'] ?? 'Failed to get product suggestions');
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

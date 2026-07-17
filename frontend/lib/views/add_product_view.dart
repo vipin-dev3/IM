@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; // NEW: For secure API requests
 import '../core/theme.dart';
 import '../core/config.dart';
+import '../services/ai_service.dart';
 
 class AddProductView extends StatefulWidget {
   final bool isDark;
@@ -22,6 +23,7 @@ class _AddProductViewState extends State<AddProductView> {
   
   // NEW: Secure storage instance
   final _storage = const FlutterSecureStorage();
+  final _aiService = AiService();
 
   // Controllers
   late TextEditingController _nameCtrl, _brandCtrl, _gtinCtrl, _sizeCtrl, _costCtrl, _mrpCtrl, _qtyCtrl, _hsnCtrl, _powerCtrl;
@@ -119,6 +121,65 @@ class _AddProductViewState extends State<AddProductView> {
     }
   }
 
+  Future<void> _getAiSuggestions() async {
+    final name = _nameCtrl.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please enter a product name first")));
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      final suggestions = await _aiService.suggestProduct(name);
+      setState(() {
+        if (suggestions['category'] != null) {
+          final cat = suggestions['category'];
+          if (_categoryOptions.contains(cat)) {
+            _selectedCat = cat;
+          } else {
+            _selectedCat = 'Other';
+            _customCatCtrl.text = cat;
+          }
+        }
+        
+        if (suggestions['sub_category'] != null) {
+          final subCat = suggestions['sub_category'];
+          if (_currentSubCatOptions.contains(subCat)) {
+            _selectedSubCat = subCat;
+          } else {
+            _selectedSubCat = 'Other';
+            _customSubCatCtrl.text = subCat;
+          }
+        }
+
+        if (suggestions['color'] != null) {
+          final color = suggestions['color'];
+          if (_colorOptions.contains(color)) {
+            _selectedColor = color;
+          } else {
+            _selectedColor = 'Other';
+            _customColorCtrl.text = color;
+          }
+        }
+
+        if (suggestions['material'] != null) {
+          final material = suggestions['material'];
+          if (_materialOptions.contains(material)) {
+            _selectedMaterial = material;
+          } else {
+            _selectedMaterial = 'Other';
+            _customMaterialCtrl.text = material;
+          }
+        }
+      });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("AI suggestions applied!")));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("AI Error: ${e.toString()}")));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   void _setupDropdown(dynamic existingValue, List<String> options, Function(String?) setSelection, TextEditingController customCtrl) {
     if (existingValue != null && existingValue.toString().isNotEmpty) {
       if (options.contains(existingValue)) {
@@ -197,6 +258,7 @@ class _AddProductViewState extends State<AddProductView> {
     }
   }
 
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -236,7 +298,7 @@ class _AddProductViewState extends State<AddProductView> {
                     children: [
                       _buildSectionTitle("1. Core Identification"),
                       _buildResponsiveRow([
-                        _buildTextField(_nameCtrl, "Product Name *", isRequired: true, icon: Icons.shopping_bag_outlined),
+                        _buildTextFieldWithAi(_nameCtrl, "Product Name *", isRequired: true, icon: Icons.shopping_bag_outlined, onAiTap: _getAiSuggestions),
                         _buildTextField(_brandCtrl, "Brand *", isRequired: true, icon: Icons.branding_watermark_outlined),
                       ], constraints),
                       
@@ -341,6 +403,25 @@ class _AddProductViewState extends State<AddProductView> {
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: icon != null ? Icon(icon, color: AppColors.textMuted(widget.isDark)) : null,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+    );
+  }
+
+  Widget _buildTextFieldWithAi(TextEditingController controller, String label, {bool isRequired = false, bool isNum = false, IconData? icon, required VoidCallback onAiTap}) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: isNum ? TextInputType.number : TextInputType.text,
+      style: TextStyle(color: AppColors.textMain(widget.isDark)),
+      validator: (value) => (isRequired && (value == null || value.isEmpty)) ? 'Required Field' : null,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: icon != null ? Icon(icon, color: AppColors.textMuted(widget.isDark)) : null,
+        suffixIcon: IconButton(
+          icon: Image.asset('assets/images/ai_logo.png', width: 24, height: 24),
+          tooltip: "Get AI Suggestions",
+          onPressed: onAiTap,
+        ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
