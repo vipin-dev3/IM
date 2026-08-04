@@ -9,13 +9,50 @@ const emailService = require('../services/email.service');
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordRegex = /^(?=.*\d).{8,}$/;
 
-function createToken(user) {
+function generateAccessToken(user) {
     return jwt.sign(
         { userId: user.id, email: user.email, store_id: user.store_id, role: user.role || 'owner' },
         config.jwtSecret,
-        { expiresIn: '7d' }
+        { expiresIn: '15m' }
     );
 }
+
+async function generateRefreshToken(user) {
+    const token = crypto.randomBytes(64).toString('hex');
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
+
+    await pool.query(
+        'INSERT INTO refresh_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+        [user.id, token, expiresAt]
+    );
+    return token;
+}
+
+exports.refreshToken = async (req, res) => {
+    const { refreshToken } = req.body;
+    if (!refreshToken) return res.status(401).json({ error: 'Refresh token is required' });
+
+    try {
+        const result = await pool.query(
+            'SELECT r.*, u.email, u.store_id, u.role FROM refresh_tokens r JOIN users u ON r.user_id = u.id WHERE r.token = $1 AND r.expires_at > CURRENT_TIMESTAMP',
+            [refreshToken]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(403).json({ error: 'Invalid or expired refresh token' });
+        }
+
+        const row = result.rows[0];
+        const user = { id: row.user_id, email: row.email, store_id: row.store_id, role: row.role };
+        const accessToken = generateAccessToken(user);
+
+        res.json({ accessToken });
+    } catch (err) {
+        console.error('Refresh token error:', err);
+        res.status(500).json({ error: 'Server error' });
+    }
+};
 
 exports.signUp = async (req, res) => {
     const email = String(req.body.email || '').trim().toLowerCase();
@@ -101,9 +138,13 @@ exports.login = async (req, res) => {
             return res.status(403).json({ error: 'Please verify your email before logging in.' });
         }
 
-        const token = createToken(user);
+        const accessToken = generateAccessToken(user);
+        const refreshToken = await generateRefreshToken(user);
+
         res.json({
-            token,
+            token: accessToken, // Kept for backward compatibility
+            accessToken,
+            refreshToken,
             user: {
                 id: user.id,
                 email: user.email,

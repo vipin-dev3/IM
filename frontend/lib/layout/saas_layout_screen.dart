@@ -13,17 +13,20 @@ import 'package:http/http.dart' as http;
 import 'dart:convert' as convert;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/config.dart';
+import '../services/auth_service.dart';
 
 class SaasLayoutScreen extends StatefulWidget {
   final bool isDark;
   final VoidCallback toggleTheme;
-  final VoidCallback onLogout; // NEW: Added to handle Secure Sign Out
+  final VoidCallback onLogout;
+  final AuthService authService; // Added
 
   const SaasLayoutScreen({
     super.key,
     required this.isDark,
     required this.toggleTheme,
-    required this.onLogout, // NEW
+    required this.onLogout,
+    required this.authService, // Added
   });
 
   @override
@@ -54,11 +57,16 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
         headers: await _authHeaders(),
       );
 
+      // Handle token expiration / forbidden access
       if (response.statusCode == 401 || response.statusCode == 403) {
-        response = await http.get(
-          Uri.parse('$_baseUrl/products'),
-          headers: await _authHeaders(forceRefresh: true),
-        );
+        final success = await widget.authService.refreshSession();
+        if (success) {
+          // Retry the request with the new token
+          response = await http.get(
+            Uri.parse('$_baseUrl/products'),
+            headers: await _authHeaders(),
+          );
+        }
       }
 
       if (!mounted) return;
@@ -69,12 +77,25 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
           _isLoading = false;
         });
       } else {
-        print("Failed to fetch: ${response.statusCode}");
+        String errorMsg = "Failed to fetch data (${response.statusCode})";
+        try {
+          final decoded = convert.jsonDecode(response.body);
+          if (decoded['error'] != null) errorMsg = decoded['error'];
+        } catch (_) {}
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(errorMsg), backgroundColor: Colors.redAccent),
+        );
         setState(() => _isLoading = false);
       }
     } catch (e) {
       print("Error during fetch: $e");
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Connection error: $e"), backgroundColor: Colors.redAccent),
+        );
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -187,7 +208,11 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
     bool isMobile = MediaQuery.of(context).size.width < 900;
 
     final List<Widget> views = [
-      DashboardView(isDark: widget.isDark), // 0
+      DashboardView(
+        isDark: widget.isDark,
+        products: _products,
+        onRefresh: _fetchProducts,
+      ), // 0
 
       _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -225,11 +250,21 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
 
       HsnMasterView(isDark: widget.isDark), // 5
 
-      PosView(isDark: widget.isDark), // 6
+      PosView(
+        isDark: widget.isDark,
+        onCheckoutComplete: _fetchProducts,
+        authService: widget.authService,
+      ), // 6
 
-      InvoiceHistoryView(isDark: widget.isDark), // 7
+      InvoiceHistoryView(
+        isDark: widget.isDark,
+        authService: widget.authService,
+      ), // 7
 
-      StoreProfileView(isDark: widget.isDark), // 8
+      StoreProfileView(
+        isDark: widget.isDark,
+        products: _products,
+      ), // 8
     ];
 
     if (isMobile) {

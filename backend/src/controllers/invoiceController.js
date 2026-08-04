@@ -1,5 +1,6 @@
 const pool = require('../db/pool');
 const { buildInvoiceHtml, getInvoiceDetails } = require('../utils/invoice');
+const { generatePdfFromHtml } = require('../utils/pdf');
 
 exports.getAllInvoices = async (req, res) => {
     const store_id = req.user.store_id;
@@ -56,6 +57,27 @@ exports.downloadInvoice = async (req, res) => {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.setHeader('Content-Disposition', `attachment; filename="invoice-${safeInvoiceId}.html"`);
         res.send(html);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+exports.downloadInvoicePdf = async (req, res) => {
+    const store_id = req.user.store_id;
+    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+
+    try {
+        const invoice = await getInvoiceDetails(req.params.invoiceId);
+        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'Invoice not found or access denied.' });
+
+        const html = buildInvoiceHtml(invoice);
+        const safeInvoiceId = String(invoice.invoice_id).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+        const pdfBuffer = await generatePdfFromHtml(html);
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="invoice-${safeInvoiceId}.pdf"`);
+        res.send(pdfBuffer);
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

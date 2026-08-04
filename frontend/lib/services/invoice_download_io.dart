@@ -1,26 +1,26 @@
 import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 
 Future<String> downloadInvoiceFileImpl({
   required String fileName,
-  required String content,
+  required List<int> bytes,
+  String? mimeType,
 }) async {
   final safeFileName = fileName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-  final downloadsDir = _downloadsDirectory();
-  final file = File(
-    '${downloadsDir.path}${Platform.pathSeparator}$safeFileName',
-  );
-
-  await file.writeAsString(content);
-  return file.path;
-}
-
-Directory _downloadsDirectory() {
-  final home =
-      Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'];
-  if (home != null && home.isNotEmpty) {
-    final downloads = Directory('$home${Platform.pathSeparator}Downloads');
-    if (downloads.existsSync()) return downloads;
+  
+  Directory? downloadsDir;
+  if (Platform.isAndroid) {
+    // On Android, we try to get the public Downloads directory if possible,
+    // otherwise we use the app's external storage directory which is always writable.
+    downloadsDir = await getExternalStorageDirectory();
+  } else {
+    downloadsDir = await getDownloadsDirectory();
   }
 
-  return Directory.current;
+  // Final fallback to documents directory
+  downloadsDir ??= await getApplicationDocumentsDirectory();
+
+  final file = File('${downloadsDir.path}${Platform.pathSeparator}$safeFileName');
+  await file.writeAsBytes(bytes);
+  return file.path;
 }

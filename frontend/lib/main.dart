@@ -90,6 +90,7 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
             isDark: _isDark,
             toggleTheme: _toggleTheme,
             onLogout: _onLogout,
+            authService: _authService, // Pass it down
           );
         },
       ),

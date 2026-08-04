@@ -8,7 +8,13 @@ import '../core/config.dart';
 
 class StoreProfileView extends StatefulWidget {
   final bool isDark;
-  const StoreProfileView({super.key, required this.isDark});
+  final List<dynamic> products;
+  
+  const StoreProfileView({
+    super.key, 
+    required this.isDark,
+    required this.products,
+  });
 
   @override
   State<StoreProfileView> createState() => _StoreProfileViewState();
@@ -20,7 +26,6 @@ class _StoreProfileViewState extends State<StoreProfileView> {
   final String _baseUrl = AppConfig.baseUrl;
 
   Map<String, dynamic>? _store;
-  List<dynamic> _products = [];
   bool _isLoading = true;
   bool _isEditing = false;
 
@@ -34,28 +39,26 @@ class _StoreProfileViewState extends State<StoreProfileView> {
   @override
   void initState() {
     super.initState();
-    _fetchData();
+    _fetchStoreData();
   }
 
-  Future<void> _fetchData() async {
+  Future<void> _fetchStoreData() async {
     setState(() => _isLoading = true);
     final store = await _storeService.getStore();
     
-    String? token = await _storage.read(key: 'jwt_token');
-    final prodRes = await http.get(
-      Uri.parse('$_baseUrl/products'),
-      headers: {
-        "Content-Type": "application/json",
-        if (token != null) "Authorization": "Bearer $token"
-      },
-    );
-
     if (mounted) {
       setState(() {
-        _store = store;
-        if (prodRes.statusCode == 200) {
-          _products = convert.jsonDecode(prodRes.body);
+        if (store != null && store['_notFound'] == true) {
+          _store = null;
+        } else if (store != null && store['_error'] != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(store['_error']), backgroundColor: Colors.redAccent),
+          );
+          _store = null;
+        } else {
+          _store = store;
         }
+
         if (_store != null) {
           _nameController.text = _store!['store_name'] ?? '';
           _addressController.text = _store!['store_address'] ?? '';
@@ -92,7 +95,7 @@ class _StoreProfileViewState extends State<StoreProfileView> {
         const SnackBar(content: Text('Store profile saved successfully!'), backgroundColor: Colors.green),
       );
       setState(() => _isEditing = false);
-      _fetchData();
+      _fetchStoreData();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to save store profile.'), backgroundColor: Colors.redAccent),
@@ -277,7 +280,7 @@ class _StoreProfileViewState extends State<StoreProfileView> {
     double totalMrp = 0;
     int totalStock = 0;
 
-    for (var p in _products) {
+    for (var p in widget.products) {
       int qty = int.tryParse(p['total_quantity']?.toString() ?? '') ?? 0;
       double cost = double.tryParse(p['cost']?.toString() ?? '') ?? 0;
       double mrp = double.tryParse(p['mrp']?.toString() ?? '') ?? 0;
@@ -354,7 +357,7 @@ class _StoreProfileViewState extends State<StoreProfileView> {
             DataColumn(label: Text("STOCK", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
             DataColumn(label: Text("MRP", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
           ],
-          rows: _products.map((p) {
+          rows: widget.products.map((p) {
             return DataRow(cells: [
               DataCell(Text(p['product_code'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold))),
               DataCell(Text(p['product_name'] ?? '')),

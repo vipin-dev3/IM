@@ -3,15 +3,22 @@ import 'dart:convert' as convert;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:open_filex/open_filex.dart';
 
 import '../core/theme.dart';
 import '../services/invoice_download.dart';
 import '../core/config.dart';
+import '../services/auth_service.dart';
 
 class InvoiceHistoryView extends StatefulWidget {
   final bool isDark;
+  final AuthService authService; // Added
 
-  const InvoiceHistoryView({super.key, required this.isDark});
+  const InvoiceHistoryView({
+    super.key, 
+    required this.isDark,
+    required this.authService, // Added
+  });
 
   @override
   State<InvoiceHistoryView> createState() => _InvoiceHistoryViewState();
@@ -153,14 +160,30 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
                   const SizedBox(height: 16),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: ElevatedButton.icon(
-                      icon: const Icon(Icons.download_rounded),
-                      label: const Text('Download Invoice'),
-                      onPressed: _isDownloading
-                          ? null
-                          : () => _downloadInvoice(
-                              invoice['invoice_id'].toString(),
-                            ),
+                    child: Wrap(
+                      spacing: 12,
+                      children: [
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.html_rounded),
+                          label: const Text('HTML'),
+                          onPressed: _isDownloading
+                              ? null
+                              : () => _downloadInvoice(
+                                  invoice['invoice_id'].toString(),
+                                  asPdf: false,
+                                ),
+                        ),
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.picture_as_pdf_rounded),
+                          label: const Text('Download PDF'),
+                          onPressed: _isDownloading
+                              ? null
+                              : () => _downloadInvoice(
+                                  invoice['invoice_id'].toString(),
+                                  asPdf: true,
+                                ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -174,12 +197,13 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
     }
   }
 
-  Future<void> _downloadInvoice(String invoiceId) async {
+  Future<void> _downloadInvoice(String invoiceId, {bool asPdf = false}) async {
     setState(() => _isDownloading = true);
 
     try {
+      final endpoint = asPdf ? 'pdf' : 'download';
       final response = await _getWithAuth(
-        '$_baseUrl/invoices/${Uri.encodeComponent(invoiceId)}/download',
+        '$_baseUrl/invoices/${Uri.encodeComponent(invoiceId)}/$endpoint',
       );
 
       if (response.statusCode != 200) {
@@ -187,14 +211,29 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
         return;
       }
 
+      final extension = asPdf ? 'pdf' : 'html';
+      final mimeType = asPdf ? 'application/pdf' : 'text/html';
+      
       final path = await downloadInvoiceFile(
-        fileName: 'invoice-$invoiceId.html',
-        content: response.body,
+        fileName: 'invoice-$invoiceId.$extension',
+        bytes: response.bodyBytes,
+        mimeType: mimeType,
       );
 
-      _showMessage('Invoice downloaded: $path', isError: false);
-    } catch (_) {
-      _showMessage('Could not download invoice.', isError: true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Invoice downloaded: $path'),
+          backgroundColor: Colors.green,
+          action: SnackBarAction(
+            label: 'OPEN',
+            textColor: Colors.white,
+            onPressed: () => OpenFilex.open(path),
+          ),
+        ),
+      );
+    } catch (e) {
+      _showMessage('Download failed: ${e.toString()}', isError: true);
     } finally {
       if (mounted) setState(() => _isDownloading = false);
     }
@@ -207,10 +246,13 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
     );
 
     if (response.statusCode == 401 || response.statusCode == 403) {
-      response = await http.get(
-        Uri.parse(url),
-        headers: await _authHeaders(forceRefresh: true),
-      );
+      final success = await widget.authService.refreshSession();
+      if (success) {
+        response = await http.get(
+          Uri.parse(url),
+          headers: await _authHeaders(),
+        );
+      }
     }
 
     return response;
@@ -345,11 +387,31 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
                   icon: const Icon(Icons.visibility_outlined),
                   onPressed: () => _showInvoiceDetails(invoiceId),
                 ),
-                IconButton(
+                PopupMenuButton<bool>(
                   icon: const Icon(Icons.download_rounded),
-                  onPressed: _isDownloading
-                      ? null
-                      : () => _downloadInvoice(invoiceId),
+                  onSelected: (isPdf) => _downloadInvoice(invoiceId, asPdf: isPdf),
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: true,
+                      child: Row(
+                        children: [
+                          Icon(Icons.picture_as_pdf_rounded, size: 20),
+                          SizedBox(width: 12),
+                          Text('Download PDF'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.html_rounded, size: 20),
+                          SizedBox(width: 12),
+                          Text('Download HTML'),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -410,12 +472,32 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
                             tooltip: 'View invoice details',
                             onPressed: () => _showInvoiceDetails(invoiceId),
                           ),
-                          IconButton(
+                          PopupMenuButton<bool>(
                             icon: const Icon(Icons.download_rounded),
-                            tooltip: 'Download invoice',
-                            onPressed: _isDownloading
-                                ? null
-                                : () => _downloadInvoice(invoiceId),
+                            tooltip: 'Download options',
+                            onSelected: (isPdf) => _downloadInvoice(invoiceId, asPdf: isPdf),
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(
+                                value: true,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.picture_as_pdf_rounded, size: 20),
+                                    SizedBox(width: 12),
+                                    Text('Download PDF'),
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: false,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.html_rounded, size: 20),
+                                    SizedBox(width: 12),
+                                    Text('Download HTML'),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

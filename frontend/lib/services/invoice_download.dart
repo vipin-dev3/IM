@@ -4,7 +4,8 @@ import 'invoice_download_stub.dart'
 
 Future<String> downloadInvoiceFile({
   required String fileName,
-  required String content,
+  required List<int> bytes,
+  String? mimeType,
 }) {
-  return downloadInvoiceFileImpl(fileName: fileName, content: content);
+  return downloadInvoiceFileImpl(fileName: fileName, bytes: bytes, mimeType: mimeType);
 }

@@ -21,10 +21,13 @@ class StoreService {
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       }
-      return null;
+      if (response.statusCode == 404) {
+        return {'_notFound': true};
+      }
+      return {'_error': 'Failed to load store: ${response.statusCode}'};
     } catch (e) {
       print('Get store error: $e');
-      return null;
+      return {'_error': 'Connection error'};
     }
   }
 

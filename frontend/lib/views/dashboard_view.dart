@@ -8,17 +8,21 @@ import 'ai_assistant_view.dart';
 
 class DashboardView extends StatefulWidget {
   final bool isDark;
-  const DashboardView({super.key, required this.isDark});
+  final List<dynamic> products;
+  final VoidCallback onRefresh;
+
+  const DashboardView({
+    super.key, 
+    required this.isDark, 
+    required this.products,
+    required this.onRefresh,
+  });
 
   @override
   State<DashboardView> createState() => _DashboardViewState();
 }
 
 class _DashboardViewState extends State<DashboardView> {
-  final String _baseUrl = AppConfig.baseUrl;
-  final _storage = const FlutterSecureStorage();
-  
-  bool _isLoading = true;
   int _totalProducts = 0;
   int _totalStock = 0;
   int _lowStockAlerts = 0;
@@ -26,59 +30,42 @@ class _DashboardViewState extends State<DashboardView> {
   @override
   void initState() {
     super.initState();
-    _fetchDashboardData();
+    _calculateStats();
   }
 
-  Future<void> _fetchDashboardData() async {
-    try {
-      String? token = await _storage.read(key: 'jwt_token');
-      final response = await http.get(
-        Uri.parse('$_baseUrl/products'),
-        headers: {
-          "Content-Type": "application/json",
-          if (token != null) "Authorization": "Bearer $token"
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> products = convert.jsonDecode(response.body);
-        int stockSum = 0;
-        int lowStockCount = 0;
-
-        for (var p in products) {
-          int qty = int.tryParse(p['total_quantity']?.toString() ?? '') 
-                 ?? int.tryParse(p['quantity']?.toString() ?? '') 
-                 ?? 0;
-          stockSum += qty;
-          if (qty <= 5) lowStockCount++;
-        }
-
-        if (mounted) {
-          setState(() {
-            _totalProducts = products.length;
-            _totalStock = stockSum;
-            _lowStockAlerts = lowStockCount;
-            _isLoading = false;
-          });
-        }
-      } else if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    } catch (e) {
-      if (mounted) setState(() => _isLoading = false);
+  @override
+  void didUpdateWidget(DashboardView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.products != widget.products) {
+      _calculateStats();
     }
+  }
+
+  void _calculateStats() {
+    int stockSum = 0;
+    int lowStockCount = 0;
+
+    for (var p in widget.products) {
+      int qty = int.tryParse(p['total_quantity']?.toString() ?? '') 
+             ?? int.tryParse(p['quantity']?.toString() ?? '') 
+             ?? 0;
+      stockSum += qty;
+      if (qty <= 5) lowStockCount++;
+    }
+
+    setState(() {
+      _totalProducts = widget.products.length;
+      _totalStock = stockSum;
+      _lowStockAlerts = lowStockCount;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
     bool isMobile = MediaQuery.of(context).size.width < 800;
 
     return RefreshIndicator(
-      onRefresh: _fetchDashboardData,
+      onRefresh: () async => widget.onRefresh(),
       color: AppColors.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -97,7 +84,7 @@ class _DashboardViewState extends State<DashboardView> {
                       foregroundColor: AppColors.primary,
                     ),
                     icon: const Icon(Icons.sync_rounded), 
-                    onPressed: _fetchDashboardData, 
+                    onPressed: widget.onRefresh, 
                     tooltip: "Refresh Data"
                   ),
               ],

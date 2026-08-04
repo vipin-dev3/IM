@@ -2,14 +2,24 @@ import 'dart:convert' as convert;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:open_filex/open_filex.dart';
 
 import '../core/theme.dart';
 import '../services/invoice_download.dart';
 import '../core/config.dart';
+import '../services/auth_service.dart';
 
 class PosView extends StatefulWidget {
   final bool isDark;
-  const PosView({super.key, required this.isDark});
+  final VoidCallback? onCheckoutComplete;
+  final AuthService authService; // Added
+
+  const PosView({
+    super.key, 
+    required this.isDark,
+    this.onCheckoutComplete,
+    required this.authService, // Added
+  });
 
   @override
   State<PosView> createState() => _PosViewState();
@@ -122,16 +132,25 @@ class _PosViewState extends State<PosView> {
       );
 
       if (response.statusCode == 401 || response.statusCode == 403) {
-        response = await http.post(
-          Uri.parse('$_baseUrl/pos/checkout'),
-          headers: await _authHeaders(forceRefresh: true),
-          body: convert.jsonEncode(payload),
-        );
+        final success = await widget.authService.refreshSession();
+        if (success) {
+          response = await http.post(
+            Uri.parse('$_baseUrl/pos/checkout'),
+            headers: await _authHeaders(),
+            body: convert.jsonEncode(payload),
+          );
+        }
       }
 
       if (response.statusCode == 201) {
         final data = convert.jsonDecode(response.body);
         _showSuccessBill(data['invoice_id'].toString(), data['total']);
+        
+        // NEW: Refresh the overall inventory state if the callback is provided
+        if (widget.onCheckoutComplete != null) {
+          widget.onCheckoutComplete!();
+        }
+
         setState(() {
           _cart.clear();
           _custNameCtrl.clear();
@@ -173,25 +192,47 @@ class _PosViewState extends State<PosView> {
     }
   }
 
-  Future<void> _downloadInvoice(String invoiceId) async {
+  Future<void> _downloadInvoice(String invoiceId, {bool asPdf = true}) async {
     try {
-      final response = await _getWithAuth('$_baseUrl/invoices/${Uri.encodeComponent(invoiceId)}/download');
+      final endpoint = asPdf ? 'pdf' : 'download';
+      final response = await _getWithAuth('$_baseUrl/invoices/${Uri.encodeComponent(invoiceId)}/$endpoint');
       if (response.statusCode != 200) {
         _showError('Could not download invoice.');
         return;
       }
-      final path = await downloadInvoiceFile(fileName: 'invoice-$invoiceId.html', content: response.body);
+      
+      final extension = asPdf ? 'pdf' : 'html';
+      final mimeType = asPdf ? 'application/pdf' : 'text/html';
+
+      final path = await downloadInvoiceFile(
+        fileName: 'invoice-$invoiceId.$extension', 
+        bytes: response.bodyBytes,
+        mimeType: mimeType,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Invoice downloaded: $path'), backgroundColor: Colors.green));
-    } catch (_) {
-      _showError('Could not download invoice.');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Invoice downloaded: $path'),
+          backgroundColor: Colors.green,
+          action: SnackBarAction(
+            label: 'OPEN',
+            textColor: Colors.white,
+            onPressed: () => OpenFilex.open(path),
+          ),
+        ),
+      );
+    } catch (e) {
+      _showError('Download failed: ${e.toString()}');
     }
   }
 
   Future<http.Response> _getWithAuth(String url) async {
     var response = await http.get(Uri.parse(url), headers: await _authHeaders());
     if (response.statusCode == 401 || response.statusCode == 403) {
-      response = await http.get(Uri.parse(url), headers: await _authHeaders(forceRefresh: true));
+      final success = await widget.authService.refreshSession();
+      if (success) {
+        response = await http.get(Uri.parse(url), headers: await _authHeaders());
+      }
     }
     return response;
   }

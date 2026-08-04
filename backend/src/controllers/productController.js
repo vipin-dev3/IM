@@ -39,7 +39,7 @@ exports.getAllProducts = async (req, res) => {
 
     const sql = `SELECT p.*, COALESCE(SUM(i.quantity), 0) as total_quantity
                  FROM products p
-                 LEFT JOIN inventory i ON p.product_code = i.product_code
+                 LEFT JOIN inventory i ON p.product_code = i.product_code AND i.store_id = $1
                  WHERE p.store_id = $1
                  GROUP BY p.product_code
                  ORDER BY p.timestamp DESC`;

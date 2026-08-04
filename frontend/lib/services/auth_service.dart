@@ -87,6 +87,7 @@ class AuthService {
 
   Future<void> signOut() async {
     await _secureStorage.delete(key: 'jwt_token');
+    await _secureStorage.delete(key: 'refresh_token');
     await _secureStorage.delete(key: 'auth_email');
     await _secureStorage.delete(key: 'store_id');
     _setSession(null);
@@ -95,6 +96,38 @@ class AuthService {
   Future<void> dispose() async {
     await _sessionController.close();
     _httpClient.close();
+  }
+
+  Future<bool> refreshSession() async {
+    final refreshToken = await _secureStorage.read(key: 'refresh_token');
+    if (refreshToken == null || refreshToken.isEmpty) {
+      await signOut();
+      return false;
+    }
+
+    try {
+      final response = await _httpClient.post(
+        Uri.parse('$_baseUrl/auth/refresh'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'refreshToken': refreshToken}),
+      ).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = _decodeResponse(response.body);
+        final newAccessToken = data['accessToken']?.toString();
+        if (newAccessToken != null && newAccessToken.isNotEmpty) {
+          await _secureStorage.write(key: 'jwt_token', value: newAccessToken);
+          return true;
+        }
+      }
+      
+      // If refresh fails (token revoked or expired), sign out
+      await signOut();
+      return false;
+    } catch (e) {
+      // Don't sign out on network error, just return false so the UI can retry
+      return false;
+    }
   }
 
   Future<void> _loadStoredSession() async {
@@ -140,7 +173,9 @@ class AuthService {
         );
       }
 
-      final token = data['token']?.toString();
+      final token = data['token']?.toString() ?? data['accessToken']?.toString();
+      final refreshToken = data['refreshToken']?.toString();
+      
       if (token == null || token.isEmpty) {
         throw const AuthServiceException(
           'Authentication failed. Please try again.',
@@ -154,6 +189,9 @@ class AuthService {
       final storeId = user['store_id'] != null ? int.tryParse(user['store_id'].toString()) : null;
 
       await _secureStorage.write(key: 'jwt_token', value: token);
+      if (refreshToken != null) {
+        await _secureStorage.write(key: 'refresh_token', value: refreshToken);
+      }
       await _secureStorage.write(key: 'auth_email', value: sessionEmail);
       if (storeId != null) {
         await _secureStorage.write(key: 'store_id', value: storeId.toString());
