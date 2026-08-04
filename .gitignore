@@ -1,13 +1,8 @@
 # IDE and System Files
+.idea/
 *.iml
 .gradle
 /local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
 .DS_Store
 /captures
 .externalNativeBuild
@@ -21,6 +16,11 @@ build/
 .packages
 .pub-cache/
 .pub/
+**/*.mocks.dart
+
+# Android
+.kotlin/
+.navigation/
 
 # Node.js
 node_modules/
