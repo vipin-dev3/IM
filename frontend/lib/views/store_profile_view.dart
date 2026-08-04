@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert' as convert;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/config.dart';
+import '../core/feedback_utils.dart';
 
 class StoreProfileView extends StatefulWidget {
   final bool isDark;
@@ -51,9 +52,7 @@ class _StoreProfileViewState extends State<StoreProfileView> {
         if (store != null && store['_notFound'] == true) {
           _store = null;
         } else if (store != null && store['_error'] != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(store['_error']), backgroundColor: Colors.redAccent),
-          );
+          AppFeedback.showError(context, store['_error']);
           _store = null;
         } else {
           _store = store;
@@ -91,15 +90,11 @@ class _StoreProfileViewState extends State<StoreProfileView> {
     }
 
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Store profile saved successfully!'), backgroundColor: Colors.green),
-      );
+      AppFeedback.showSuccess(context, 'Store profile saved successfully!');
       setState(() => _isEditing = false);
       _fetchStoreData();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to save store profile.'), backgroundColor: Colors.redAccent),
-      );
+      AppFeedback.showError(context, 'Failed to save store profile.');
     }
   }
 
@@ -142,15 +137,15 @@ class _StoreProfileViewState extends State<StoreProfileView> {
             spacing: 16,
             runSpacing: 16,
             children: [
-              Text("Store Profile", style: AppColors.h1(widget.isDark)),
+              Text("Store Profile", style: Theme.of(context).textTheme.headlineLarge),
               if (!_isEditing)
                 ElevatedButton.icon(
                   onPressed: () => setState(() => _isEditing = true),
                   icon: const Icon(Icons.edit_note_rounded),
                   label: const Text("Edit Profile"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     shape: const StadiumBorder(),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   ),
@@ -161,16 +156,16 @@ class _StoreProfileViewState extends State<StoreProfileView> {
                   children: [
                     TextButton(
                       onPressed: () => setState(() => _isEditing = false), 
-                      child: Text("Cancel", style: TextStyle(color: AppColors.textMuted(widget.isDark))),
+                      child: Text("Cancel", style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.secondary)),
                     ),
                     ElevatedButton(
                       onPressed: _saveStore, 
-                      child: const Text("Save Changes"),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor: Theme.of(context).colorScheme.onPrimary,
                         shape: const StadiumBorder(),
                       ),
+                      child: const Text("Save Changes"),
                     ),
                   ],
                 ),
@@ -221,11 +216,11 @@ class _StoreProfileViewState extends State<StoreProfileView> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
+          Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 16),
-          Text("$label:", style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text("$label:", style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(width: 8),
-          Expanded(child: Text(value, style: TextStyle(color: AppColors.textMuted(widget.isDark)))),
+          Expanded(child: Text(value, style: Theme.of(context).textTheme.bodyMedium)),
         ],
       ),
     );

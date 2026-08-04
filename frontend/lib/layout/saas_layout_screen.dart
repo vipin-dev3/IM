@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/feedback_utils.dart';
 import '../views/dashboard_view.dart';
 import '../views/product_list_view.dart';
 import '../views/add_product_view.dart';
@@ -83,17 +84,13 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
           if (decoded['error'] != null) errorMsg = decoded['error'];
         } catch (_) {}
         
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMsg), backgroundColor: Colors.redAccent),
-        );
+        AppFeedback.showError(context, errorMsg);
         setState(() => _isLoading = false);
       }
     } catch (e) {
       print("Error during fetch: $e");
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Connection error: $e"), backgroundColor: Colors.redAccent),
-        );
+        AppFeedback.showError(context, "Connection failed. Please check your internet and try again.");
         setState(() => _isLoading = false);
       }
     }
@@ -114,12 +111,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
       if (response.statusCode == 200) {
         _fetchProducts();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Item permanently deleted"),
-              backgroundColor: Colors.redAccent,
-            ),
-          );
+          AppFeedback.showSuccess(context, "Item permanently deleted.");
         }
       }
     } catch (e) {
@@ -319,7 +311,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
               if (_selectedIndex != 2) _editingProduct = null;
             });
           },
-          selectedItemColor: AppColors.primary,
+          selectedItemColor: AppColors.primary(widget.isDark),
           unselectedItemColor: AppColors.textMuted(widget.isDark),
           items: const [
             BottomNavigationBarItem(
@@ -436,7 +428,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
               ),
             ],
             child: CircleAvatar(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.primary(widget.isDark),
               child: const Text(
                 "AD",
                 style: TextStyle(
@@ -529,7 +521,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
               child: Column(
                 children: [
                   DrawerHeader(
-                    decoration: BoxDecoration(color: AppColors.primary),
+                    decoration: BoxDecoration(color: AppColors.primary(widget.isDark)),
                     margin: EdgeInsets.zero,
                     padding: EdgeInsets.symmetric(vertical: isLandscape ? 8 : 16),
                     child: Center(
@@ -615,7 +607,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary.withOpacity(0.1)
+              ? AppColors.primary(widget.isDark).withOpacity(0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
@@ -624,7 +616,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
             Icon(
               icon,
               color: isSelected
-                  ? AppColors.primary
+                  ? AppColors.primary(widget.isDark)
                   : AppColors.textMuted(widget.isDark),
             ),
             const SizedBox(width: 16),
@@ -633,7 +625,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 color: isSelected
-                    ? AppColors.primary
+                    ? AppColors.primary(widget.isDark)
                     : AppColors.textMain(widget.isDark),
               ),
             ),

@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; // NEW: For secure API requests
 import '../core/theme.dart';
 import '../core/config.dart';
+import '../core/feedback_utils.dart';
 import '../services/ai_service.dart';
 
 class AddProductView extends StatefulWidget {
@@ -124,7 +125,7 @@ class _AddProductViewState extends State<AddProductView> {
   Future<void> _getAiSuggestions() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please enter a product name first")));
+      AppFeedback.showWarning(context, "Please provide a valid product name to continue.");
       return;
     }
 
@@ -172,9 +173,9 @@ class _AddProductViewState extends State<AddProductView> {
           }
         }
       });
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("AI suggestions applied!")));
+      if (mounted) AppFeedback.showSuccess(context, "Product details have been successfully enhanced using AI.");
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("AI Error: ${e.toString()}")));
+      if (mounted) AppFeedback.showError(context, "AI Error: ${e.toString()}");
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -246,13 +247,13 @@ class _AddProductViewState extends State<AddProductView> {
       if (res.statusCode == 201 || res.statusCode == 200) {
         widget.onSaveComplete();
       } else if (res.statusCode == 401 || res.statusCode == 403) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Error: Unauthorized. Please log in again."), backgroundColor: Colors.red));
+        if (mounted) AppFeedback.showError(context, "Error: Unauthorized. Please log in again.");
       } else {
         final error = convert.jsonDecode(res.body)['error'];
-        if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $error"), backgroundColor: Colors.red));
+        if(mounted) AppFeedback.showError(context, "Error: $error");
       }
     } catch (e) {
-      if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Network Error: ${e.toString()}"), backgroundColor: Colors.red));
+      if(mounted) AppFeedback.showError(context, "Connection failed. Please check your internet and try again.");
     } finally {
       if(mounted) setState(() => _isLoading = false);
     }
@@ -270,13 +271,13 @@ class _AddProductViewState extends State<AddProductView> {
             children: [
               Text(
                 widget.productData == null ? "Add New Product" : "Edit Product", 
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -1)
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1)
               ),
               if (widget.productData != null)
                 TextButton.icon(
                   icon: const Icon(Icons.close_rounded), label: const Text("Cancel"),
                   onPressed: widget.onSaveComplete,
-                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.danger(widget.isDark)),
                 )
             ],
           ),
@@ -352,8 +353,8 @@ class _AddProductViewState extends State<AddProductView> {
                         height: 60,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary, 
-                            foregroundColor: Colors.white,
+                            backgroundColor: Theme.of(context).colorScheme.primary, 
+                            foregroundColor: Theme.of(context).colorScheme.onPrimary,
                             shape: const StadiumBorder(),
                             elevation: 4,
                           ),
@@ -377,7 +378,10 @@ class _AddProductViewState extends State<AddProductView> {
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary)),
+      child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.bold, 
+        color: Theme.of(context).colorScheme.primary
+      )),
     );
   }
 

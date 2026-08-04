@@ -8,6 +8,7 @@ import 'package:open_filex/open_filex.dart';
 import '../core/theme.dart';
 import '../services/invoice_download.dart';
 import '../core/config.dart';
+import '../core/feedback_utils.dart';
 import '../services/auth_service.dart';
 
 class InvoiceHistoryView extends StatefulWidget {
@@ -221,16 +222,11 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
       );
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Invoice downloaded: $path'),
-          backgroundColor: Colors.green,
-          action: SnackBarAction(
-            label: 'OPEN',
-            textColor: Colors.white,
-            onPressed: () => OpenFilex.open(path),
-          ),
-        ),
+      AppFeedback.showActionSuccess(
+        context, 
+        'Invoice downloaded: $path', 
+        label: 'OPEN', 
+        onPressed: () => OpenFilex.open(path)
       );
     } catch (e) {
       _showMessage('Download failed: ${e.toString()}', isError: true);
@@ -269,12 +265,15 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
 
   void _showMessage(String message, {required bool isError}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.redAccent : Colors.green,
-      ),
-    );
+    if (isError) {
+      if (message.contains('Connection')) {
+        AppFeedback.showError(context, "Connection failed. Please check your internet and try again.");
+      } else {
+        AppFeedback.showError(context, message);
+      }
+    } else {
+      AppFeedback.showSuccess(context, message);
+    }
   }
 
   DataColumn _column(String label) {
@@ -452,7 +451,7 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
                       Text(
                         invoiceId,
                         style: TextStyle(
-                          color: AppColors.primary,
+                          color: AppColors.primary(widget.isDark),
                           fontWeight: FontWeight.bold,
                         ),
                       ),

@@ -4,6 +4,7 @@ import 'dart:convert' as convert;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; // NEW: For Secure Auth
 import '../core/theme.dart';
 import '../core/config.dart';
+import '../core/feedback_utils.dart';
 
 class HsnMasterView extends StatefulWidget {
   final bool isDark;
@@ -71,7 +72,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
           builder: (context, setModalState) {
             return AlertDialog(
               backgroundColor: AppColors.surface(widget.isDark),
-              title: Text(existingHsn == null ? 'Register New HSN Code' : 'Update Tax Profile', style: TextStyle(color: AppColors.textMain(widget.isDark))),
+              title: Text(existingHsn == null ? 'Register New HSN Code' : 'Update Tax Profile', style: Theme.of(context).textTheme.titleLarge),
               content: SingleChildScrollView(
                 child: SizedBox(
                   width: 500,
@@ -84,30 +85,25 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withOpacity(0.1),
+                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                            border: Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.3)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 "Identifying Tax for Product:",
-                                style: TextStyle(
-                                  fontSize: 10,
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
+                                  color: Theme.of(context).colorScheme.primary,
                                   letterSpacing: 1,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 productName,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.textMain(widget.isDark),
-                                ),
+                                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
                               ),
                             ],
                           ),
@@ -175,7 +171,10 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                   child: Text('Cancel', style: TextStyle(color: AppColors.textMuted(widget.isDark))),
                 ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.primary, 
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary
+                  ),
                   onPressed: isSaving ? null : () async {
                     if (codeController.text.isEmpty || catController.text.isEmpty || uqcController.text.isEmpty || gstController.text.isEmpty) {
                       return;
@@ -210,7 +209,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                         Navigator.of(ctx).pop();
                         _fetchHsnData();
                       } else {
-                        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Failed to save HSN."), backgroundColor: Colors.red));
+                        if (mounted) AppFeedback.showError(context, "Failed to save HSN.");
                         setModalState(() => isSaving = false);
                       }
                     } catch (e) {
@@ -240,13 +239,13 @@ class _HsnMasterViewState extends State<HsnMasterView> {
           spacing: 16,
           runSpacing: 16,
           children: [
-            Text("Tax & HSN Master", style: AppColors.h1(widget.isDark)),
+            Text("Tax & HSN Master", style: Theme.of(context).textTheme.headlineLarge),
             ElevatedButton.icon(
               icon: const Icon(Icons.add_rounded),
               label: const Text("New HSN Entry"),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary, 
-                foregroundColor: AppColors.slate900, 
+                backgroundColor: Theme.of(context).colorScheme.primary, 
+                foregroundColor: Theme.of(context).colorScheme.onPrimary, 
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12)
               ),
@@ -294,10 +293,9 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                               children: [
                                 Text(
                                   hsn['hsnid'] ?? '-',
-                                  style: TextStyle(
-                                    fontSize: 12,
+                                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
+                                    color: Theme.of(context).colorScheme.primary,
                                   ),
                                 ),
                                 Container(
@@ -320,11 +318,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                             const SizedBox(height: 12),
                             Text(
                               hsn['category'] ?? 'Uncategorized',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textMain(widget.isDark),
-                              ),
+                              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             if (hsn['product_sub_type'] != null && hsn['product_sub_type'] != '')
@@ -339,14 +333,13 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                             const SizedBox(height: 12),
                             Row(
                               children: [
-                                Icon(Icons.qr_code_rounded, size: 16, color: AppColors.primary),
+                                Icon(Icons.qr_code_rounded, size: 16, color: Theme.of(context).colorScheme.primary),
                                 const SizedBox(width: 8),
                                 Text(
                                   "HSN: ${hsn['hsn_code'] ?? '-'}",
-                                  style: TextStyle(
-                                    fontSize: 14,
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                    color: Theme.of(context).colorScheme.primary,
                                   ),
                                 ),
                                 const Spacer(),
@@ -377,8 +370,8 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                                 Text("UQC: ${hsn['uqc'] ?? '-'}", style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 13, fontWeight: FontWeight.w600)),
                                 IconButton(
                                   style: IconButton.styleFrom(
-                                    backgroundColor: AppColors.primary.withOpacity(0.1),
-                                    foregroundColor: AppColors.primary,
+                                    backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                                    foregroundColor: Theme.of(context).colorScheme.primary,
                                   ),
                                   icon: const Icon(Icons.edit_rounded, size: 20),
                                   onPressed: () => _showHsnDialog(hsn),
@@ -420,7 +413,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                           rows: _hsnList.map((hsn) {
                             return DataRow(cells: [
                               DataCell(Text(hsn['hsnid'] ?? '-', style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 11))),
-                              DataCell(Text(hsn['hsn_code'] ?? '-', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary))),
+                              DataCell(Text(hsn['hsn_code'] ?? '-', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary))),
                               DataCell(Text(hsn['category'] ?? '-', style: TextStyle(color: AppColors.textMain(widget.isDark)))),
                               DataCell(Text(hsn['product_sub_type'] ?? '-', style: TextStyle(color: AppColors.textMain(widget.isDark)))),
                               DataCell(Text(hsn['uqc'] ?? '-', style: TextStyle(color: AppColors.textMuted(widget.isDark)))),

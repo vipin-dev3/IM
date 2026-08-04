@@ -39,6 +39,7 @@ class ReportsView extends StatelessWidget {
 
     List<Widget> cards = [
       _buildReportCard(
+        context,
         title: "Critical Low Stock", 
         subtitle: "Remaining Value: ₹${lowStockPotentialRevenue.toStringAsFixed(2)}",
         icon: Icons.warning_amber_rounded, 
@@ -48,6 +49,7 @@ class ReportsView extends StatelessWidget {
       ),
       if (isMobile) const SizedBox(height: 24) else const SizedBox(width: 24),
       _buildReportCard(
+        context,
         title: "High Value Assets", 
         subtitle: "Tied-Up Capital: ₹${highValueCapital.toStringAsFixed(2)}",
         icon: Icons.diamond_rounded, 
@@ -62,18 +64,18 @@ class ReportsView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Insights & Reports", style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textMain(isDark), letterSpacing: -1)),
+          Text("Insights & Reports", style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1)),
           const SizedBox(height: 32),
           isMobile 
             ? Column(children: cards) 
-            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: cards.map((c) => c is SizedBox ? c : Expanded(child: c)).toList())
+            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: cards.map((c) => c is SizedBox ? c : Expanded(child: c)).toList()),
         ],
       ),
     );
   }
 
   // UPDATED: Added subtitle for financial aggregation display
-  Widget _buildReportCard({required String title, required String subtitle, required IconData icon, required MaterialColor color, required List<dynamic> items, required bool isMobile}) {
+  Widget _buildReportCard(BuildContext context, {required String title, required String subtitle, required IconData icon, required MaterialColor color, required List<dynamic> items, required bool isMobile}) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface(isDark),
@@ -99,9 +101,9 @@ class ReportsView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textMain(isDark))),
+                      Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
-                      Text(subtitle, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textMuted(isDark))),
+                      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
                     ],
                   )
                 ),

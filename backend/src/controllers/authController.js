@@ -50,7 +50,7 @@ exports.refreshToken = async (req, res) => {
         res.json({ accessToken });
     } catch (err) {
         console.error('Refresh token error:', err);
-        res.status(500).json({ error: 'Server error' });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
@@ -87,9 +87,9 @@ exports.signUp = async (req, res) => {
             user: { id: user.id, email: user.email, email_verified: user.email_verified }
         });
     } catch (err) {
-        if (err.code === '23505') return res.status(400).json({ error: 'Email already exists' });
+        if (err.code === '23505') return res.status(400).json({ error: 'An account with this email address is already registered.' });
         console.error('Signup error:', err);
-        res.status(500).json({ error: 'Database error' });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
@@ -113,7 +113,7 @@ exports.verifyEmail = async (req, res) => {
         res.json({ message: 'Email verified successfully. You can now log in.' });
     } catch (err) {
         console.error('Verification error:', err);
-        res.status(500).json({ error: 'Server error' });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
@@ -127,12 +127,12 @@ exports.login = async (req, res) => {
 
     try {
         const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
-        if (result.rows.length === 0) return res.status(401).json({ error: 'Invalid credentials' });
+        if (result.rows.length === 0) return res.status(401).json({ error: 'The email or password you entered is incorrect.' });
 
         const user = result.rows[0];
         const match = await bcrypt.compare(password, user.password_hash);
 
-        if (!match) return res.status(401).json({ error: 'Invalid credentials' });
+        if (!match) return res.status(401).json({ error: 'The email or password you entered is incorrect.' });
 
         if (!user.email_verified) {
             return res.status(403).json({ error: 'Please verify your email before logging in.' });
@@ -155,6 +155,6 @@ exports.login = async (req, res) => {
         });
     } catch (err) {
         console.error('Login error:', err);
-        res.status(500).json({ error: 'Server error' });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };

@@ -4,7 +4,7 @@ const { generatePdfFromHtml } = require('../utils/pdf');
 
 exports.getAllInvoices = async (req, res) => {
     const store_id = req.user.store_id;
-    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+    if (!store_id) return res.status(400).json({ error: 'Store profile not found. Please complete your store setup.' });
 
     try {
         const { rows } = await pool.query(
@@ -26,30 +26,30 @@ exports.getAllInvoices = async (req, res) => {
         );
         res.json(rows);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
 exports.getInvoiceById = async (req, res) => {
     const store_id = req.user.store_id;
-    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+    if (!store_id) return res.status(400).json({ error: 'Store profile not found. Please complete your store setup.' });
 
     try {
         const invoice = await getInvoiceDetails(req.params.invoiceId);
-        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'Invoice not found or access denied.' });
+        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'The requested item could not be located.' });
         res.json(invoice);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
 exports.downloadInvoice = async (req, res) => {
     const store_id = req.user.store_id;
-    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+    if (!store_id) return res.status(400).json({ error: 'Store profile not found. Please complete your store setup.' });
 
     try {
         const invoice = await getInvoiceDetails(req.params.invoiceId);
-        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'Invoice not found or access denied.' });
+        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'The requested item could not be located.' });
 
         const html = buildInvoiceHtml(invoice);
         const safeInvoiceId = String(invoice.invoice_id).replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -58,17 +58,17 @@ exports.downloadInvoice = async (req, res) => {
         res.setHeader('Content-Disposition', `attachment; filename="invoice-${safeInvoiceId}.html"`);
         res.send(html);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
 exports.downloadInvoicePdf = async (req, res) => {
     const store_id = req.user.store_id;
-    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+    if (!store_id) return res.status(400).json({ error: 'Store profile not found. Please complete your store setup.' });
 
     try {
         const invoice = await getInvoiceDetails(req.params.invoiceId);
-        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'Invoice not found or access denied.' });
+        if (!invoice || invoice.store_id !== store_id) return res.status(404).json({ error: 'The requested item could not be located.' });
 
         const html = buildInvoiceHtml(invoice);
         const safeInvoiceId = String(invoice.invoice_id).replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -79,6 +79,6 @@ exports.downloadInvoicePdf = async (req, res) => {
         res.setHeader('Content-Disposition', `attachment; filename="invoice-${safeInvoiceId}.pdf"`);
         res.send(pdfBuffer);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };

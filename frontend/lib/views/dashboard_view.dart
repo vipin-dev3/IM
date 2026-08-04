@@ -66,7 +66,7 @@ class _DashboardViewState extends State<DashboardView> {
 
     return RefreshIndicator(
       onRefresh: () async => widget.onRefresh(),
-      color: AppColors.primary,
+      color: Theme.of(context).colorScheme.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
@@ -76,12 +76,12 @@ class _DashboardViewState extends State<DashboardView> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("System Overview", style: AppColors.h1(widget.isDark)),
+                Text("System Overview", style: Theme.of(context).textTheme.headlineLarge),
                 if (!isMobile)
                   IconButton(
                     style: IconButton.styleFrom(
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
-                      foregroundColor: AppColors.primary,
+                      backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
                     ),
                     icon: const Icon(Icons.sync_rounded), 
                     onPressed: widget.onRefresh, 
@@ -131,14 +131,14 @@ class _DashboardViewState extends State<DashboardView> {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.primary, AppColors.primary.withBlue(255)],
+          colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.primary.withBlue(255)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withOpacity(0.3),
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -176,11 +176,11 @@ class _DashboardViewState extends State<DashboardView> {
                 ),
               );
             },
-            icon: Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primary),
+            icon: Icon(Icons.chat_bubble_outline_rounded, color: Theme.of(context).colorScheme.primary),
             label: const Text("Start Chatting"),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
-              foregroundColor: AppColors.primary,
+              foregroundColor: Theme.of(context).colorScheme.primary,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),

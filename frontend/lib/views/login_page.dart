@@ -161,9 +161,8 @@ class _LoginPageState extends State<LoginPage> {
                     // App Branding
                     Text(
                       "IMA",
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 28,
+                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1.5,
                       ),
@@ -182,9 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                       children: [
                         Text(
                           title,
-                          style: TextStyle(
-                            color: AppColors.textMain(widget.isDark),
-                            fontSize: 24,
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.w900,
                           ),
                         ),
@@ -283,15 +280,15 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: AppColors.primary, width: 2),
+                              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: AppColors.primary.withOpacity(0.5), width: 1.5),
+                              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary.withOpacity(0.5), width: 1.5),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: AppColors.primary, width: 2),
+                              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
                             ),
                             filled: true,
                             fillColor: Colors.blueGrey.shade50.withOpacity(0.3),
@@ -308,7 +305,7 @@ class _LoginPageState extends State<LoginPage> {
                                   Checkbox(
                                     value: true, 
                                     onChanged: (_) {},
-                                    activeColor: AppColors.primary,
+                                    activeColor: Theme.of(context).colorScheme.primary,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
                                   ),
                                   Text("Remember Me", style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 13, fontWeight: FontWeight.w600)),
@@ -316,7 +313,7 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               TextButton(
                                 onPressed: () {},
-                                child: Text("Forgot Password?", style: TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.bold)),
+                                child: Text("Forgot Password?", style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold)),
                               ),
                             ],
                           ),
@@ -327,8 +324,8 @@ class _LoginPageState extends State<LoginPage> {
                           width: double.infinity,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               elevation: 0,
                             ),
@@ -346,7 +343,7 @@ class _LoginPageState extends State<LoginPage> {
                             Text(switchLabelPart1, style: TextStyle(color: AppColors.textMuted(widget.isDark))),
                             GestureDetector(
                               onTap: _toggleMode,
-                              child: Text(switchLabelPart2, style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w900)),
+                              child: Text(switchLabelPart2, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w900)),
                             ),
                           ],
                         ),

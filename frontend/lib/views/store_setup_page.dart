@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../services/store_service.dart';
 import '../services/auth_service.dart';
+import '../core/feedback_utils.dart';
 
 class StoreSetupPage extends StatefulWidget {
   final bool isDark;
@@ -64,9 +65,7 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
         widget.onSetupComplete();
       } else {
         final error = result?['error'] ?? 'Failed to register store. Please try again.';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error), backgroundColor: Colors.redAccent),
-        );
+        AppFeedback.showError(context, error);
       }
     }
   }
@@ -87,7 +86,7 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withOpacity(0.1),
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                         blurRadius: 30,
                         offset: const Offset(0, 10),
                       )
@@ -102,10 +101,8 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
                 Text(
                   "Register Your Store",
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w900,
-                    color: AppColors.textMain(widget.isDark),
                     letterSpacing: -1,
                   ),
                 ),
@@ -144,8 +141,8 @@ class _StoreSetupPageState extends State<StoreSetupPage> {
                           height: 60,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               elevation: 0,
                             ),

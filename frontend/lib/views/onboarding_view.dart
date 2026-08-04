@@ -32,7 +32,7 @@ class OnboardingView extends StatelessWidget {
                         color: Colors.white,
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primary.withOpacity(0.2),
+                            color: AppColors.primary(isDark).withOpacity(0.2),
                             blurRadius: 50,
                             spreadRadius: 10,
                           ),
@@ -51,7 +51,7 @@ class OnboardingView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w900,
-                        color: AppColors.primary,
+                        color: AppColors.primary(isDark),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -106,7 +106,7 @@ class OnboardingView extends StatelessWidget {
                 height: 64,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.primary(isDark),
                     foregroundColor: AppColors.slate900, // Dark text on light blue
                     shape: const StadiumBorder(),
                     elevation: 0,
@@ -134,10 +134,10 @@ class OnboardingView extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
+            color: AppColors.primary(isDark).withOpacity(0.1),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: AppColors.primary, size: 22),
+          child: Icon(icon, color: AppColors.primary(isDark), size: 22),
         ),
         const SizedBox(width: 20),
         Expanded(

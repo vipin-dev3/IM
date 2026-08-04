@@ -4,7 +4,7 @@ exports.scanProduct = async (req, res) => {
     const code = req.params.code;
     const store_id = req.user.store_id;
 
-    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+    if (!store_id) return res.status(400).json({ error: 'Store profile not found. Please complete your store setup.' });
 
     const sql = `
         SELECT
@@ -20,11 +20,11 @@ exports.scanProduct = async (req, res) => {
 
     try {
         const { rows } = await pool.query(sql, [code, store_id]);
-        if (rows.length === 0) return res.status(404).json({ error: 'Product not found in your store.' });
+        if (rows.length === 0) return res.status(404).json({ error: 'The requested item could not be located.' });
         if (parseInt(rows[0].stock) <= 0) return res.status(400).json({ error: 'Product out of stock!' });
         res.json(rows[0]);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     }
 };
 
@@ -32,7 +32,7 @@ exports.checkout = async (req, res) => {
     const { items, customer_id, payment_method } = req.body;
     const store_id = req.user.store_id;
 
-    if (!store_id) return res.status(400).json({ error: 'Store not registered.' });
+    if (!store_id) return res.status(400).json({ error: 'Store profile not found. Please complete your store setup.' });
 
     if (!items || !Array.isArray(items) || items.length === 0) {
         return res.status(400).json({ error: 'Cart is empty or invalid' });
@@ -150,11 +150,20 @@ exports.checkout = async (req, res) => {
         }
 
         await client.query('COMMIT');
-        res.status(201).json({ success: true, invoice_id: savedInvoiceId, total: Number(serverTotal.toFixed(2)) });
+
+        const storeRes = await client.query('SELECT store_name FROM stores WHERE id = $1', [store_id]);
+        const storeName = storeRes.rows[0]?.store_name || 'My Store';
+
+        res.status(201).json({
+            success: true,
+            invoice_id: savedInvoiceId,
+            total: Number(serverTotal.toFixed(2)),
+            store_name: storeName
+        });
     } catch (e) {
         await client.query('ROLLBACK');
         console.error('Checkout Transaction Failed:', e.message);
-        res.status(500).json({ error: e.message });
+        res.status(500).json({ error: 'We encountered an unexpected error. Please try again later.' });
     } finally {
         client.release();
     }

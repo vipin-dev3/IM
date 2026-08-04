@@ -16,9 +16,10 @@ function formatMoney(value) {
 
 async function getInvoiceDetails(invoiceId) {
     const headerResult = await pool.query(
-        `SELECT invoice_id, store_id, customer_id, customer_address, total_amount, payment_method, created_at
-         FROM sales_header
-         WHERE invoice_id::text = $1`,
+        `SELECT h.invoice_id, h.store_id, s.store_name, h.customer_id, h.customer_address, h.total_amount, h.payment_method, h.created_at
+         FROM sales_header h
+         LEFT JOIN stores s ON s.id = h.store_id
+         WHERE h.invoice_id::text = $1`,
         [invoiceId]
     );
 
@@ -122,7 +123,7 @@ function buildInvoiceHtml(invoice) {
         </div>
         <div class="panel">
             <strong>Store</strong><br>
-            ${escapeHtml(invoice.store_id || 'STORE-001')}
+            ${escapeHtml(invoice.store_name || invoice.store_id || 'STORE-001')}
         </div>
     </div>
     <table>

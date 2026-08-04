@@ -26,12 +26,12 @@ class _ProductListViewState extends State<ProductListView> {
           children: [
             const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
             const SizedBox(width: 12),
-            Text("Confirm Deletion", style: TextStyle(color: AppColors.textMain(widget.isDark))),
+            Text("Confirm Deletion", style: Theme.of(context).textTheme.titleLarge),
           ],
         ),
         content: Text(
           "Are you sure you want to permanently delete $productName? This action cannot be undone and will remove it from the master catalog.", 
-          style: TextStyle(color: AppColors.textMain(widget.isDark))
+          style: Theme.of(context).textTheme.bodyMedium
         ),
         actions: [
           TextButton(
@@ -69,7 +69,7 @@ class _ProductListViewState extends State<ProductListView> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -78,7 +78,7 @@ class _ProductListViewState extends State<ProductListView> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(12)),
                             child: Text(product['product_code'] ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                           ),
                           IconButton(
@@ -90,7 +90,7 @@ class _ProductListViewState extends State<ProductListView> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text(product['product_name'] ?? 'Unknown Product', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark), height: 1.2)),
+                      Text(product['product_name'] ?? 'Unknown Product', style: Theme.of(context).textTheme.headlineSmall?.copyWith(height: 1.2)),
                       const SizedBox(height: 4),
                       Text("SKU: ${product['sku'] ?? 'N/A'}", style: TextStyle(fontFamily: 'Courier', fontSize: 14, color: AppColors.textMuted(widget.isDark))),
                     ],
@@ -135,7 +135,7 @@ class _ProductListViewState extends State<ProductListView> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text("Available Physical Stock", style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
+                              Text("Available Physical Stock", style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
                               Text(qty.toString(), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: qty <= 5 ? Colors.red : Colors.green)),
                             ],
                           ),
@@ -155,7 +155,11 @@ class _ProductListViewState extends State<ProductListView> {
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.primary.withOpacity(0.8), textBaseline: TextBaseline.alphabetic)),
+      child: Text(title, style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        fontWeight: FontWeight.w800, 
+        letterSpacing: 1.2, 
+        color: Theme.of(context).colorScheme.primary.withOpacity(0.8)
+      )),
     );
   }
 
@@ -166,8 +170,8 @@ class _ProductListViewState extends State<ProductListView> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 140, child: Text(label, style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 14, fontWeight: FontWeight.w500))),
-          Expanded(child: Text(displayValue, style: TextStyle(color: AppColors.textMain(widget.isDark), fontSize: 14, fontWeight: FontWeight.bold))),
+          SizedBox(width: 140, child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500))),
+          Expanded(child: Text(displayValue, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold))),
         ],
       ),
     );
@@ -192,7 +196,7 @@ class _ProductListViewState extends State<ProductListView> {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Inventory Table", style: AppColors.h1(widget.isDark)),
+                Text("Inventory Table", style: Theme.of(context).textTheme.headlineLarge),
                 const SizedBox(height: 16),
                 _buildSearchBar(isMobile),
               ],
@@ -200,7 +204,7 @@ class _ProductListViewState extends State<ProductListView> {
           : Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Inventory Table", style: AppColors.h1(widget.isDark)),
+                Text("Inventory Table", style: Theme.of(context).textTheme.headlineLarge),
                 _buildSearchBar(isMobile),
               ],
             ),
@@ -253,12 +257,12 @@ class _ProductListViewState extends State<ProductListView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(safeId, style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary, fontSize: 12)),
-                    Text("₹${product['mrp'] ?? '0'}", style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textMain(widget.isDark))),
+                    Text(safeId, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)),
+                    Text("₹${product['mrp'] ?? '0'}", style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800)),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(product['product_name'] ?? '-', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textMain(widget.isDark))),
+                Text(product['product_name'] ?? '-', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text("SKU: ${product['sku'] ?? '-'}", style: TextStyle(fontFamily: 'Courier', fontSize: 13, color: AppColors.textMuted(widget.isDark))),
                 const SizedBox(height: 16),
@@ -327,8 +331,16 @@ class _ProductListViewState extends State<ProductListView> {
                 String safeId = product['product_code'] ?? '';
                 
                 return DataRow(cells: [
-                  DataCell(Text(safeId, style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary))),
-                  DataCell(Text(product['product_name'] ?? '-', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textMain(widget.isDark)))),
+                  DataCell(
+                    Text(
+                      safeId,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  DataCell(Text(product['product_name'] ?? '-', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
                   DataCell(Text(product['sku'] ?? '-', style: TextStyle(fontFamily: 'Courier', fontSize: 12, color: AppColors.textMuted(widget.isDark)))),
                   DataCell(
                     Row(
@@ -339,7 +351,7 @@ class _ProductListViewState extends State<ProductListView> {
                       ],
                     )
                   ),
-                  DataCell(Text("₹${product['mrp'] ?? '0'}", style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textMain(widget.isDark)))),
+                  DataCell(Text("₹${product['mrp'] ?? '0'}", style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
                   DataCell(Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -371,7 +383,7 @@ class _ProductListViewState extends State<ProductListView> {
           contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: AppColors.border(widget.isDark))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: AppColors.primary, width: 2)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)),
         ),
       ),
     );

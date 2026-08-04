@@ -28,23 +28,21 @@ class VerificationPendingView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.mark_email_read_rounded,
                     size: 80,
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 32),
                 Text(
                   "Verify Your Email",
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w900,
-                    color: AppColors.textMain(isDark),
                     letterSpacing: -1,
                   ),
                 ),
@@ -73,11 +71,11 @@ class VerificationPendingView extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      _buildStepRow(Icons.looks_one_rounded, "Check your inbox (and spam folder)"),
+                      _buildStepRow(context, Icons.looks_one_rounded, "Check your inbox (and spam folder)"),
                       const SizedBox(height: 16),
-                      _buildStepRow(Icons.looks_two_rounded, "Click the activation link in the email"),
+                      _buildStepRow(context, Icons.looks_two_rounded, "Click the activation link in the email"),
                       const SizedBox(height: 16),
-                      _buildStepRow(Icons.looks_3_rounded, "Return here to sign in to your store"),
+                      _buildStepRow(context, Icons.looks_3_rounded, "Return here to sign in to your store"),
                     ],
                   ),
                 ),
@@ -87,8 +85,8 @@ class VerificationPendingView extends StatelessWidget {
                   height: 60,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       shape: const StadiumBorder(),
                       elevation: 0,
                     ),
@@ -107,10 +105,10 @@ class VerificationPendingView extends StatelessWidget {
     );
   }
 
-  Widget _buildStepRow(IconData icon, String text) {
+  Widget _buildStepRow(BuildContext context, IconData icon, String text) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.primary, size: 24),
+        Icon(icon, color: Theme.of(context).colorScheme.primary, size: 24),
         const SizedBox(width: 16),
         Expanded(
           child: Text(

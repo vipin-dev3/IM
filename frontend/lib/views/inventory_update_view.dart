@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'; // NEW: For Secure Auth
 import '../core/theme.dart';
 import '../core/config.dart';
+import '../core/feedback_utils.dart';
 
 class InventoryUpdateView extends StatefulWidget {
   final bool isDark;
@@ -66,13 +67,13 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
         });
         
         if (data.isEmpty && mounted) {
-           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("No product found for this Barcode/GTIN."), backgroundColor: Colors.orange));
+           AppFeedback.showWarning(context, "No product found for this Barcode/GTIN.");
         }
       } else if (response.statusCode == 401 || response.statusCode == 403) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Session expired. Please log in again."), backgroundColor: Colors.red));
+        if (mounted) AppFeedback.showError(context, "Session expired. Please log in again.");
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Network Error: Cannot query database."), backgroundColor: Colors.red));
+      if (mounted) AppFeedback.showError(context, "Connection failed. Please check your internet and try again.");
     } finally {
       setState(() => _isSearching = false);
     }
@@ -80,7 +81,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
 
   Future<void> _submitInventory() async {
     if (_selectedProductCode == null || _qtyController.text.isEmpty || _trayController.text.isEmpty || _locController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please fill all inventory fields."), backgroundColor: Colors.redAccent));
+      AppFeedback.showError(context, "Please fill all inventory fields.");
       return;
     }
 
@@ -112,10 +113,10 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
         widget.onInventoryAdded(); 
         _resetForm(successMessage: "Stock perfectly added to inventory!");
       } else if (response.statusCode == 401 || response.statusCode == 403) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Session expired. Please log in again."), backgroundColor: Colors.red));
+        if (mounted) AppFeedback.showError(context, "Session expired. Please log in again.");
       } else {
         final err = convert.jsonDecode(response.body);
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err['error']), backgroundColor: Colors.redAccent));
+        if (mounted) AppFeedback.showError(context, err['error']);
       }
     } catch (e) {
       // OFFLINE MODE: Save the payload permanently to the device's hard drive
@@ -159,7 +160,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
           // CRITICAL: Only delete it from the local device if Postgres confirmed it!
           await _offlineBox.delete(key); 
         } else if (res.statusCode == 401 || res.statusCode == 403) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Sync stopped: Session expired."), backgroundColor: Colors.red));
+          if (mounted) AppFeedback.showError(context, "Sync stopped: Session expired.");
           break; // Stop syncing if unauthorized
         }
       } catch (e) {
@@ -171,10 +172,12 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
     if (mounted) {
       setState(() {});
       if (synced > 0) widget.onInventoryAdded(); // Refresh background UI
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Synced $synced offline records. ${_offlineBox.length} remaining."), 
-        backgroundColor: synced > 0 ? Colors.green : Colors.orange
-      ));
+      final msg = "Synced $synced offline records. ${_offlineBox.length} remaining.";
+      if (synced > 0) {
+        AppFeedback.showSuccess(context, msg);
+      } else {
+        AppFeedback.showWarning(context, msg);
+      }
     }
   }
 
@@ -187,7 +190,13 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
       _searchResults = [];
       _selectedProductCode = null;
     });
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(successMessage), backgroundColor: successMessage.contains('offline') ? Colors.blue : Colors.green));
+    if (mounted) {
+      if (successMessage.contains('offline')) {
+        AppFeedback.showWarning(context, successMessage);
+      } else {
+        AppFeedback.showSuccess(context, successMessage);
+      }
+    }
   }
 
   @override
@@ -211,9 +220,9 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Add Inventory", style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.textMain(widget.isDark), letterSpacing: -1)),
+                      Text("Add Inventory", style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1)),
                       const SizedBox(height: 8),
-                      Text("Scan a barcode to assign physical stock.", style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 14, fontWeight: FontWeight.w500)),
+                      Text("Scan a barcode to assign physical stock.", style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500)),
                     ],
                   ),
                   if (_offlineBox.isNotEmpty)
@@ -238,7 +247,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("1. Locate Product", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
+                    Text("1. Locate Product", style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)),
                     const SizedBox(height: 20),
                     Flex(
                       direction: isMobile ? Axis.vertical : Axis.horizontal,
@@ -251,7 +260,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                             style: TextStyle(color: AppColors.textMain(widget.isDark)),
                             decoration: InputDecoration(
                               labelText: 'Scan Barcode / SKU',
-                              prefixIcon: Icon(Icons.qr_code_scanner_rounded, color: AppColors.primary),
+                              prefixIcon: Icon(Icons.qr_code_scanner_rounded, color: Theme.of(context).colorScheme.primary),
                             ),
                             onSubmitted: (_) => _resolveBarcode(),
                           ),
@@ -262,8 +271,8 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                           child: ElevatedButton(
                             onPressed: _isSearching ? null : _resolveBarcode,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary, 
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.primary, 
+                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             child: _isSearching ? const CircularProgressIndicator(color: Colors.white) : const Text("Find Match"),
@@ -277,9 +286,9 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.05), 
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.05), 
                           borderRadius: BorderRadius.circular(16), 
-                          border: Border.all(color: AppColors.primary.withOpacity(0.2))
+                          border: Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.2))
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -319,11 +328,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                                       Expanded(
                                         child: Text(
                                           _searchResults.first['product_name'] ?? 'Unknown Product',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 18,
-                                            color: AppColors.textMain(widget.isDark),
-                                          ),
+                                          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                                         ),
                                       ),
                                     ],
@@ -362,7 +367,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("2. Physical Allocation", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
+                        Text("2. Physical Allocation", style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)),
                         const SizedBox(height: 20),
                         Flex(
                           direction: isMobile ? Axis.vertical : Axis.horizontal,
@@ -381,8 +386,8 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                           child: ElevatedButton(
                             onPressed: _isSubmitting ? null : _submitInventory,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: Theme.of(context).colorScheme.primary,
+                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
                               shape: const StadiumBorder(),
                             ),
                             child: _isSubmitting 

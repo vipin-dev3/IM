@@ -1,39 +1,37 @@
 const aiService = require('../src/services/aiService');
 
-// Mock groq-sdk
-jest.mock('groq-sdk', () => {
-    return jest.fn().mockImplementation(() => {
-        return {
-            chat: {
-                completions: {
-                    create: jest.fn().mockResolvedValue({
-                        choices: [{
-                            message: {
-                                content: JSON.stringify({
-                                    sql: "SELECT * FROM products WHERE store_id = 1",
-                                    explanation: "Here is your product list."
-                                })
-                            }
-                        }]
-                    })
-                }
-            }
-        };
-    });
-});
+// Mock retrievalService to avoid dynamic import of transformers in tests
+jest.mock('../src/services/retrievalService', () => ({
+    matchTemplate: jest.fn().mockResolvedValue({
+        template: {
+            buildSql: () => "SELECT * FROM products",
+            buildContext: () => "Showing all products",
+            chartable: false
+        }
+    })
+}));
 
-describe('AI Service', () => {
-    test('generateSqlFromNL returns valid JSON structure', async () => {
-        const response = await aiService.generateSqlFromNL("Show products", 1);
+describe('AI Service (Rule-based)', () => {
+    test('generateSqlFromNL returns valid structure for simple prompt', async () => {
+        const response = await aiService.generateSqlFromNL("show products", 1);
+
         expect(response).toHaveProperty('sql');
         expect(response).toHaveProperty('explanation');
-        expect(response.sql).toContain('store_id = 1');
+        expect(response).toHaveProperty('chartable');
     });
 
-    test('analyzeHsnCode handles Ambiguous HSN', async () => {
-        const response = await aiService.analyzeHsnCode("1234", "Context");
-        // analyzeHsnCode uses its own mock setup or returns null on error
-        // For simplicity in this env, we just verify it exists as a function
-        expect(typeof aiService.analyzeHsnCode).toBe('function');
+    test('analyzeHsnCode correctly guesses categories', async () => {
+        const res1 = await aiService.analyzeHsnCode("1234", "soda drink");
+        expect(res1.category).toBe('Beverages');
+        expect(res1.uqc).toBe('KGS');
+
+        const res2 = await aiService.analyzeHsnCode("5678", "laptop charger");
+        expect(res2.category).toBe('Electronics');
+        expect(res2.uqc).toBe('PCS');
+    });
+
+    test('suggestProductFields from product name', async () => {
+        const fields = await aiService.suggestProductFields("cotton shirt");
+        expect(fields.category).toBe('Apparel & Clothing');
     });
 });

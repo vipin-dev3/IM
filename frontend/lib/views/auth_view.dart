@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../core/theme.dart';
 import '../core/config.dart';
+import '../core/feedback_utils.dart';
 
 class AuthView extends StatefulWidget {
   final bool isDark;
@@ -90,7 +91,11 @@ class _AuthViewState extends State<AuthView> {
 
   void _showAlert(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (message.contains('connection')) {
+      AppFeedback.showError(context, "Connection failed. Please check your internet and try again.");
+    } else {
+      AppFeedback.showError(context, message);
+    }
   }
 
   @override
@@ -140,7 +145,7 @@ class _AuthViewState extends State<AuthView> {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary(widget.isDark), foregroundColor: Colors.white),
                         onPressed: _isLoading ? null : _submit,
                         child: _isLoading 
                             ? const CircularProgressIndicator(color: Colors.white) 

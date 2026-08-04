@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'core/theme.dart';
 import 'layout/saas_layout_screen.dart';
@@ -48,8 +47,8 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
     return MaterialApp(
       title: 'IMA',
       themeMode: _isDark ? ThemeMode.dark : ThemeMode.light,
-      theme: _buildTheme(false),
-      darkTheme: _buildTheme(true),
+      theme: AppTheme.buildTheme(false),
+      darkTheme: AppTheme.buildTheme(true),
 
       home: StreamBuilder<AuthSession?>(
         stream: _authService.authStateChanges,
@@ -96,55 +95,6 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
       ),
 
       debugShowCheckedModeBanner: false,
-    );
-  }
-
-  ThemeData _buildTheme(bool isDark) {
-    final baseTextTheme = isDark 
-      ? Typography.material2021().white 
-      : Typography.material2021().black;
-
-    return ThemeData(
-      useMaterial3: true,
-      textTheme: GoogleFonts.poppinsTextTheme(baseTextTheme),
-      brightness: isDark ? Brightness.dark : Brightness.light,
-      scaffoldBackgroundColor: AppColors.bg(isDark),
-      colorScheme: ColorScheme.fromSeed(
-        brightness: isDark ? Brightness.dark : Brightness.light,
-        seedColor: AppColors.primary,
-        primary: AppColors.primary,
-        surface: AppColors.surface(isDark),
-      ),
-      cardTheme: CardThemeData(
-        color: AppColors.surface(isDark),
-        elevation: isDark ? 4 : 2,
-        shadowColor: isDark ? Colors.black45 : const Color(0x1A000000),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.inputBg(isDark),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.border(isDark)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.primary, width: 2),
-        ),
-        labelStyle: TextStyle(color: AppColors.textMuted(isDark)),
-        hintStyle: TextStyle(color: AppColors.textMuted(isDark)),
-      ),
     );
   }
 }

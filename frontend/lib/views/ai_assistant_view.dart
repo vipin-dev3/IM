@@ -124,7 +124,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                 label: Text(query, style: const TextStyle(fontSize: 12)),
                 onPressed: () => _handleQuery(query),
                 backgroundColor: AppColors.surface(widget.isDark),
-                labelStyle: TextStyle(color: AppColors.primary),
+                labelStyle: TextStyle(color: AppColors.primary(widget.isDark)),
               )).toList(),
             ),
           ],
@@ -147,7 +147,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.primary : AppColors.surface(widget.isDark),
+          color: isUser ? AppColors.primary(widget.isDark) : AppColors.surface(widget.isDark),
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             if (!isUser)
@@ -243,7 +243,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
             ),
           ),
           IconButton(
-            icon: Icon(Icons.send_rounded, color: AppColors.primary),
+            icon: Icon(Icons.send_rounded, color: AppColors.primary(widget.isDark)),
             onPressed: () => _handleQuery(_queryController.text),
           ),
         ],

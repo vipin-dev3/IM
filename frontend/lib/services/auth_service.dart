@@ -6,10 +6,19 @@ import 'package:http/http.dart' as http;
 import '../core/config.dart';
 
 class AuthSession {
-  const AuthSession({required this.email, this.storeId});
+  const AuthSession({required this.email, this.id, this.storeId});
 
   final String email;
+  final int? id;
   final int? storeId;
+
+  factory AuthSession.fromJson(Map<String, dynamic> json) {
+    return AuthSession(
+      email: json['email']?.toString() ?? '',
+      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? ''),
+      storeId: json['store_id'] is int ? json['store_id'] : int.tryParse(json['store_id']?.toString() ?? ''),
+    );
+  }
 }
 
 class AuthService {
