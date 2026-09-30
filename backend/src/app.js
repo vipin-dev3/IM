@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const helmet = require('helmet');
+const path = require('path');
+const fs = require('fs');
 
 const storeRoutes = require('./routes/storeRoutes');
 const hsnRoutes = require('./routes/hsnRoutes');
@@ -14,13 +16,18 @@ const { authenticateToken } = require('./middleware/auth');
 
 const app = express();
 
-// Security Middleware
-app.use(helmet());
+// Security Middleware (Configured to allow Flutter Web CanvasKit and Web Fonts)
+app.use(helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false,
+}));
+
 app.use(cors({
     origin: '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
 }));
+
 app.use(bodyParser.json());
 
 // Auth Routes
@@ -35,6 +42,19 @@ app.use('/api/hsn', hsnRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/pos', posRoutes);
 app.use('/api/ai', aiRoutes);
+
+// Static Web Hosting (Serve Flutter Web Application)
+const webBuildPath = path.join(__dirname, '../../frontend/build/web');
+if (fs.existsSync(webBuildPath)) {
+    app.use(express.static(webBuildPath));
+    // SPA fallback without path-to-regexp collision (Compatible with Express 4 and 5)
+    app.use((req, res, next) => {
+        if (req.method === 'GET' && !req.path.startsWith('/api')) {
+            return res.sendFile(path.join(webBuildPath, 'index.html'));
+        }
+        next();
+    });
+}
 
 // Global Error Handler
 app.use((err, req, res, next) => {

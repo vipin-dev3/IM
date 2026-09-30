@@ -1,3 +1,6 @@
+process.env.ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || 'test_access_secret_123';
+process.env.REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || 'test_refresh_secret_123';
+
 const authService = require('../src/services/auth.service');
 const pool = require('../src/db/pool');
 const jwt = require('jsonwebtoken');

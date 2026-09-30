@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
 import '../services/auth_service.dart';
@@ -10,11 +11,13 @@ class LoginPage extends StatefulWidget {
     required this.isDark,
     required this.onLoginSuccess,
     this.authService,
+    this.onBackToHome,
   });
 
   final bool isDark;
   final VoidCallback onLoginSuccess;
   final AuthService? authService;
+  final VoidCallback? onBackToHome;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -70,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
         });
       } else {
         await _authService.signInWithEmailAndPassword(
-          email: _emailController.text,
+          email: _emailController.text.trim(),
           password: _passwordController.text,
         );
         if (mounted) widget.onLoginSuccess();
@@ -81,7 +84,7 @@ class _LoginPageState extends State<LoginPage> {
       });
     } catch (e) {
       setState(() {
-        _errorMessage = "An unexpected error occurred.";
+        _errorMessage = "An unexpected error occurred. Please check network connection.";
       });
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -129,230 +132,281 @@ class _LoginPageState extends State<LoginPage> {
       );
     }
 
-    final title = _isSignUpMode ? 'Create Account' : 'Welcome Back';
-    final actionLabel = _isSignUpMode ? 'Create Account' : 'Login';
-    final switchLabelPart1 = _isSignUpMode ? 'Already have an account? ' : "Don't have an account? ";
-    final switchLabelPart2 = _isSignUpMode ? 'Login' : 'Sign Up';
+    final title = _isSignUpMode ? 'Create Account' : 'Welcome to IMA';
+    final actionLabel = _isSignUpMode ? 'Create Account' : 'Sign In';
 
     return Scaffold(
       backgroundColor: AppColors.bg(widget.isDark),
-      appBar: _isSignUpMode 
-        ? AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              icon: Icon(Icons.arrow_back, color: AppColors.textMain(widget.isDark)),
-              onPressed: _toggleMode,
-            ),
-          )
-        : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 450),
-              child: Column(
-                children: [
-                  if (!_isSignUpMode) ...[
-                    // Logo centered at top
-                    Image.asset('assets/images/app_icon.png', height: 120, width: 120),
-                    const SizedBox(height: 24),
-                    // App Branding
-                    Text(
-                      "IMA",
-                      style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const Text(
-                      "Inventory Management Application",
-                      style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 48),
-                  ],
-                  // Header
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w900,
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Container(
+                padding: const EdgeInsets.all(36),
+                decoration: BoxDecoration(
+                  color: AppColors.surface(widget.isDark),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: AppColors.border(widget.isDark).withValues(alpha: 0.8),
+                  ),
+                  boxShadow: AppDesign.cardShadow(widget.isDark),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Back to Homepage Header
+                    if (widget.onBackToHome != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: widget.onBackToHome,
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.textMuted(widget.isDark),
+                            padding: EdgeInsets.zero,
+                          ),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                          label: const Text(
+                            "Back to Website",
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          _isSignUpMode ? "Start managing your retail store efficiently" : "Login to continue your journey",
-                          style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 14),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+                      ),
 
-                  // Error Message Box
-                  if (_errorMessage != null)
+                    const SizedBox(height: 12),
+
+                    // App Logo with subtle glow
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      margin: const EdgeInsets.only(bottom: 24),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.red.shade50,
+                        gradient: AppColors.primaryGradient,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryVibrant.withValues(alpha: 0.3),
+                            blurRadius: 20,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/images/app_icon.png',
+                          height: 52,
+                          width: 52,
+                        ),
+                      ),
+                    ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.8, 0.8)),
+
+                    const SizedBox(height: 18),
+
+                    // Title & Description
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: AppColors.textMain(widget.isDark),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _isSignUpMode
+                          ? "Join the retail management workspace"
+                          : "Sign in to access your inventory & POS",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.textMuted(widget.isDark),
+                        fontSize: 13,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Tab Switcher between Sign In and Sign Up
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.bg(widget.isDark),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.red.shade100),
+                        border: Border.all(color: AppColors.border(widget.isDark)),
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.error_outline, color: Colors.red.shade400),
-                          const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              _errorMessage!,
-                              style: TextStyle(color: Colors.red.shade700, fontWeight: FontWeight.w500),
+                            child: _buildAuthTab(
+                              title: "Sign In",
+                              isActive: !_isSignUpMode,
+                              onTap: () {
+                                if (_isSignUpMode) _toggleMode();
+                              },
+                            ),
+                          ),
+                          Expanded(
+                            child: _buildAuthTab(
+                              title: "Register",
+                              isActive: _isSignUpMode,
+                              onTap: () {
+                                if (!_isSignUpMode) _toggleMode();
+                              },
                             ),
                           ),
                         ],
                       ),
                     ),
 
-                  // Form Fields
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        if (_isSignUpMode) ...[
-                          TextFormField(
-                            controller: _nameController,
-                            style: TextStyle(color: AppColors.textMain(widget.isDark)),
-                            decoration: InputDecoration(
-                              labelText: 'Full Name',
-                              prefixIcon: Icon(Icons.person_outline_rounded, color: Colors.black54),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: Colors.grey.shade200),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(color: Colors.grey.shade200),
-                              ),
-                              filled: true,
-                              fillColor: Colors.blueGrey.shade50.withOpacity(0.3),
-                            ),
-                            validator: (value) => value?.isEmpty == true ? 'Name is required' : null,
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-                        TextFormField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          style: TextStyle(color: AppColors.textMain(widget.isDark)),
-                          decoration: InputDecoration(
-                            labelText: 'Email Address',
-                            prefixIcon: Icon(_isSignUpMode ? Icons.email_outlined : Icons.person_outline_rounded, color: Colors.black54),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.grey.shade200),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.grey.shade200),
-                            ),
-                            filled: true,
-                            fillColor: Colors.blueGrey.shade50.withOpacity(0.3),
-                          ),
-                          validator: _validateEmail,
+                    const SizedBox(height: 24),
+
+                    // Error Message
+                    if (_errorMessage != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50.withValues(alpha: widget.isDark ? 0.15 : 1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.red.shade200),
                         ),
-                        const SizedBox(height: 24),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _isPasswordHidden,
-                          style: TextStyle(color: AppColors.textMain(widget.isDark)),
-                          decoration: InputDecoration(
-                            labelText: 'Password',
-                            prefixIcon: Icon(Icons.lock_outline_rounded, color: Colors.black54),
-                            suffixIcon: IconButton(
-                              onPressed: () => setState(() => _isPasswordHidden = !_isPasswordHidden),
-                              icon: Icon(_isPasswordHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary.withOpacity(0.5), width: 1.5),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2),
-                            ),
-                            filled: true,
-                            fillColor: Colors.blueGrey.shade50.withOpacity(0.3),
-                          ),
-                          validator: _validatePassword,
-                        ),
-                        const SizedBox(height: 16),
-                        if (!_isSignUpMode)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Checkbox(
-                                    value: true, 
-                                    onChanged: (_) {},
-                                    activeColor: Theme.of(context).colorScheme.primary,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                                  ),
-                                  Text("Remember Me", style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 13, fontWeight: FontWeight.w600)),
-                                ],
-                              ),
-                              TextButton(
-                                onPressed: () {},
-                                child: Text("Forgot Password?", style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 13, fontWeight: FontWeight.bold)),
-                              ),
-                            ],
-                          ),
-                        const SizedBox(height: 40),
-                        // Main Action Button
-                        SizedBox(
-                          height: 60,
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              elevation: 0,
-                            ),
-                            onPressed: _isLoading ? null : _submit,
-                            child: _isLoading
-                                ? const CircularProgressIndicator(color: Colors.white)
-                                : Text(actionLabel, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        // Switch between Login/Signup
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: Row(
                           children: [
-                            Text(switchLabelPart1, style: TextStyle(color: AppColors.textMuted(widget.isDark))),
-                            GestureDetector(
-                              onTap: _toggleMode,
-                              child: Text(switchLabelPart2, style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w900)),
+                            const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 20),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _errorMessage!,
+                                style: const TextStyle(
+                                  color: Colors.redAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                      ],
+                      ).animate().fadeIn(duration: 300.ms).slideY(begin: -0.2),
+
+                    // Form
+                    Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          if (_isSignUpMode) ...[
+                            TextFormField(
+                              controller: _nameController,
+                              style: TextStyle(color: AppColors.textMain(widget.isDark)),
+                              decoration: InputDecoration(
+                                labelText: 'Full Name',
+                                prefixIcon: Icon(Icons.person_outline_rounded, color: AppColors.primaryVibrant),
+                              ),
+                              validator: (val) => val == null || val.trim().isEmpty ? 'Full name is required' : null,
+                            ).animate().fadeIn(duration: 300.ms),
+                            const SizedBox(height: 16),
+                          ],
+
+                          TextFormField(
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            style: TextStyle(color: AppColors.textMain(widget.isDark)),
+                            decoration: InputDecoration(
+                              labelText: 'Email Address',
+                              prefixIcon: Icon(Icons.email_outlined, color: AppColors.primaryVibrant),
+                            ),
+                            validator: _validateEmail,
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _isPasswordHidden,
+                            style: TextStyle(color: AppColors.textMain(widget.isDark)),
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: Icon(Icons.lock_outline_rounded, color: AppColors.primaryVibrant),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _isPasswordHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                                  color: AppColors.textMuted(widget.isDark),
+                                ),
+                                onPressed: () => setState(() => _isPasswordHidden = !_isPasswordHidden),
+                              ),
+                            ),
+                            validator: _validatePassword,
+                          ),
+
+                          const SizedBox(height: 28),
+
+                          // Submit Button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryVibrant,
+                                foregroundColor: Colors.white,
+                                elevation: 4,
+                                shadowColor: AppColors.primaryVibrant.withValues(alpha: 0.4),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              onPressed: _isLoading ? null : _submit,
+                              child: _isLoading
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                                    )
+                                  : Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          actionLabel,
+                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        const Icon(Icons.arrow_forward_rounded, size: 16),
+                                      ],
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAuthTab({
+    required String title,
+    required bool isActive,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isActive ? AppColors.surface(widget.isDark) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: isActive ? AppDesign.softShadow : null,
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+            color: isActive ? AppColors.primaryVibrant : AppColors.textMuted(widget.isDark),
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'core/theme.dart';
 import 'layout/saas_layout_screen.dart';
@@ -9,10 +10,8 @@ import 'views/store_setup_page.dart';
 import 'views/onboarding_view.dart';
 
 void main() async {
-  // Ensure Flutter bindings are initialized before accessing native storage
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Hive and open a permanent "box" (table) on the device
   await Hive.initFlutter();
   await Hive.openBox('offline_inventory');
 
@@ -27,8 +26,8 @@ class ProductCatalogApp extends StatefulWidget {
 }
 
 class _ProductCatalogAppState extends State<ProductCatalogApp> {
-  bool _isDark = false; // REVERTED: Now starts in Light Mode by default
-  bool _hasStarted = false; // Track if user clicked "Get Started"
+  bool _isDark = false;
+  bool _hasStarted = false;
   final _authService = AuthService();
   int _authRefreshKey = 0;
 
@@ -45,56 +44,126 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'IMA',
+      title: 'IMA - Intelligent Retail ERP & POS',
       themeMode: _isDark ? ThemeMode.dark : ThemeMode.light,
-      theme: AppTheme.buildTheme(false),
-      darkTheme: AppTheme.buildTheme(true),
+      theme: _buildTheme(false),
+      darkTheme: _buildTheme(true),
 
       home: StreamBuilder<AuthSession?>(
         stream: _authService.authStateChanges,
         builder: (context, snapshot) {
+          Widget currentWidget;
+
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Scaffold(
+            currentWidget = Scaffold(
+              key: const ValueKey('loading'),
               backgroundColor: AppColors.bg(_isDark),
               body: const Center(child: CircularProgressIndicator()),
             );
-          }
+          } else {
+            final session = _authService.currentSession ?? snapshot.data;
 
-          final session = _authService.currentSession ?? snapshot.data;
-
-          if (session == null) {
-            if (!_hasStarted) {
-              return OnboardingView(
+            if (session == null) {
+              if (!_hasStarted) {
+                currentWidget = OnboardingView(
+                  key: const ValueKey('onboarding'),
+                  isDark: _isDark,
+                  toggleTheme: _toggleTheme,
+                  onSignIn: () => setState(() => _hasStarted = true),
+                  onGetStarted: () => setState(() => _hasStarted = true),
+                );
+              } else {
+                currentWidget = LoginPage(
+                  key: ValueKey('login_$_authRefreshKey'),
+                  isDark: _isDark,
+                  authService: _authService,
+                  onBackToHome: () => setState(() => _hasStarted = false),
+                  onLoginSuccess: () => setState(() => _authRefreshKey++),
+                );
+              }
+            } else if (session.storeId == null) {
+              currentWidget = StoreSetupPage(
+                key: ValueKey('store_setup_$_authRefreshKey'),
                 isDark: _isDark,
-                onGetStarted: () => setState(() => _hasStarted = true),
+                authService: _authService,
+                onSetupComplete: () => setState(() => _authRefreshKey++),
+              );
+            } else {
+              currentWidget = SaasLayoutScreen(
+                key: const ValueKey('saas_layout'),
+                isDark: _isDark,
+                toggleTheme: _toggleTheme,
+                onLogout: _onLogout,
+                authService: _authService,
               );
             }
-            return LoginPage(
-              key: ValueKey(_authRefreshKey),
-              isDark: _isDark,
-              authService: _authService,
-              onLoginSuccess: () => setState(() => _authRefreshKey++),
-            );
           }
 
-          if (session.storeId == null) {
-            return StoreSetupPage(
-              isDark: _isDark,
-              authService: _authService,
-              onSetupComplete: () => setState(() => _authRefreshKey++),
-            );
-          }
-
-          return SaasLayoutScreen(
-            isDark: _isDark,
-            toggleTheme: _toggleTheme,
-            onLogout: _onLogout,
-            authService: _authService, // Pass it down
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: child,
+              );
+            },
+            child: currentWidget,
           );
         },
       ),
 
       debugShowCheckedModeBanner: false,
+    );
+  }
+
+  ThemeData _buildTheme(bool isDark) {
+    final baseTextTheme = isDark 
+      ? Typography.material2021().white 
+      : Typography.material2021().black;
+
+    return ThemeData(
+      useMaterial3: true,
+      textTheme: GoogleFonts.poppinsTextTheme(baseTextTheme),
+      brightness: isDark ? Brightness.dark : Brightness.light,
+      scaffoldBackgroundColor: AppColors.bg(isDark),
+      colorScheme: ColorScheme.fromSeed(
+        brightness: isDark ? Brightness.dark : Brightness.light,
+        seedColor: AppColors.primaryVibrant,
+        primary: AppColors.primaryVibrant,
+        surface: AppColors.surface(isDark),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.surface(isDark),
+        elevation: isDark ? 4 : 2,
+        shadowColor: isDark ? Colors.black54 : const Color(0x1A000000),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.inputBg(isDark),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.border(isDark)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: AppColors.border(isDark)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.primaryVibrant, width: 2),
+        ),
+        labelStyle: TextStyle(color: AppColors.textMuted(isDark)),
+        hintStyle: TextStyle(color: AppColors.textMuted(isDark)),
+      ),
     );
   }
 }

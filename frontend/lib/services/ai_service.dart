@@ -9,6 +9,8 @@ class AiResponse {
   final String? query;
   final String? context;
   final bool chartable;
+  final String visualType;
+  final List<String> reasoning;
 
   AiResponse({
     required this.answer,
@@ -16,15 +18,22 @@ class AiResponse {
     this.query,
     this.context,
     this.chartable = false,
+    this.visualType = 'table',
+    this.reasoning = const [],
   });
 
   factory AiResponse.fromJson(Map<String, dynamic> json) {
+    final isChartable = json['chartable'] ?? false;
+    final vType = json['visualType'] ?? (isChartable ? 'chart' : 'table');
+
     return AiResponse(
       answer: json['answer'] ?? 'No response received.',
       data: json['data'] ?? [],
       query: json['query'],
       context: json['context'],
-      chartable: json['chartable'] ?? false,
+      chartable: isChartable,
+      visualType: vType,
+      reasoning: List<String>.from(json['reasoning'] ?? []),
     );
   }
 }
@@ -57,7 +66,7 @@ class AiService {
       }
     } catch (e) {
       if (e is http.ClientException) {
-        throw Exception('Network error. Please check your connection.');
+        throw Exception('Network error. Ensure the backend is reachable.');
       }
       rethrow;
     }
@@ -82,7 +91,7 @@ class AiService {
       if (response.statusCode == 200) {
         return data;
       } else {
-        throw Exception(data['error'] ?? 'Failed to get product suggestions');
+        throw Exception(data['error'] ?? 'Failed to get suggestions');
       }
     } catch (e) {
       rethrow;

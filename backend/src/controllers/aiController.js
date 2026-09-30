@@ -4,7 +4,6 @@ const { validateSQL } = require("../middleware/sqlValidator");
 const fs = require('fs');
 const path = require('path');
 
-// Ensure log directory exists (handled by task runner, but good to have)
 const logDir = path.join(__dirname, '../../logs');
 if (!fs.existsSync(logDir)) {
     fs.mkdirSync(logDir, { recursive: true });
@@ -12,9 +11,6 @@ if (!fs.existsSync(logDir)) {
 
 const logFilePath = path.join(logDir, 'ai_queries.log');
 
-/**
- * Logs AI generated SQL queries to a file.
- */
 function logAIQuery(prompt, sql, store_id) {
     const logEntry = `[${new Date().toISOString()}] Store: ${store_id} | Prompt: ${prompt} | SQL: ${sql}\n`;
     fs.appendFile(logFilePath, logEntry, (err) => {
@@ -40,45 +36,41 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
 
         const sql = aiResponse.sql;
 
-        // Security Guardrail: Validate SQL
+        // Security Validation
         try {
             validateSQL(sql);
         } catch (securityError) {
             console.error("SQL Security Violation:", securityError.message, "SQL:", sql);
-            return res.status(403).json({ error: securityError.message });
+            return res.status(403).json({ error: "The generated query failed security validation." });
         }
 
-        // Log the query
         logAIQuery(prompt, sql, store_id);
 
-        // Execution with Timeout Guardrail
+        // Execution
         const client = await pool.connect();
         try {
-            // Set a 5 second timeout for this session/statement
             await client.query("SET statement_timeout = 5000");
             const dbResult = await client.query(sql);
 
-            let finalAnswer = aiResponse.explanation;
+            let finalAnswer = aiResponse.answer;
             if (dbResult.rows.length === 0) {
                 finalAnswer = "No matching records were found for your request.";
-            } else if (dbResult.rows.length === 1 && Object.values(dbResult.rows[0])[0] !== null) {
-                const resultValue = Object.values(dbResult.rows[0])[0];
-                finalAnswer = `The result is ${resultValue}. (${aiResponse.explanation})`;
             }
 
             res.json({
                 answer: finalAnswer,
                 context: aiResponse.context || null,
+                visualType: aiResponse.visualType || (Boolean(aiResponse.chartable) ? 'chart' : 'table'),
                 chartable: Boolean(aiResponse.chartable) && dbResult.rows.length > 1,
                 data: dbResult.rows,
                 query: sql
             });
         } catch (dbError) {
             console.error("AI Database Query Error:", dbError.message);
-            if (dbError.code === '57014') { // PostgreSQL query_canceled (timeout)
-                return res.status(504).json({ error: "The query took too long to execute. Try a more specific question." });
+            if (dbError.code === '57014') {
+                return res.status(504).json({ error: "The query took too long to execute." });
             }
-            throw dbError;
+            res.status(500).json({ error: "Database execution failed for the generated query." });
         } finally {
             client.release();
         }
@@ -87,14 +79,14 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
         console.error("AI Controller Error:", error.message);
         res.status(500).json({
             error: "An error occurred while processing your request with the AI engine.",
-            detail: error.message, // remove this line before real client deployment
+            detail: error.message,
         });
     }
 };
 
 exports.handleProductSuggestion = async (req, res) => {
     const { productName } = req.body;
-    if (!productName) return res.status(400).json({ error: "Product name is required for suggestion." });
+    if (!productName) return res.status(400).json({ error: "Product name is required." });
 
     try {
         const suggestion = await aiService.suggestProductFields(productName);
