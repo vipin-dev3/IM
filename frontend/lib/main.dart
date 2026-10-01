@@ -167,3 +167,4 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
     );
   }
 }
+

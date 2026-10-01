@@ -277,7 +277,7 @@ class _AddProductViewState extends State<AddProductView> {
                 TextButton.icon(
                   icon: const Icon(Icons.close_rounded), label: const Text("Cancel"),
                   onPressed: widget.onSaveComplete,
-                  style: TextButton.styleFrom(foregroundColor: AppColors.danger(widget.isDark)),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.danger),
                 )
             ],
           ),

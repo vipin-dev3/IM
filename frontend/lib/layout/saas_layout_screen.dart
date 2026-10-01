@@ -238,11 +238,20 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
 
       HsnMasterView(isDark: widget.isDark), // 5
 
-      PosView(isDark: widget.isDark), // 6
+      PosView(
+        isDark: widget.isDark,
+        authService: widget.authService ?? AuthService(),
+      ), // 6
 
-      InvoiceHistoryView(isDark: widget.isDark), // 7
+      InvoiceHistoryView(
+        isDark: widget.isDark,
+        authService: widget.authService ?? AuthService(),
+      ), // 7
 
-      StoreProfileView(isDark: widget.isDark), // 8
+      StoreProfileView(
+        isDark: widget.isDark,
+        products: _products,
+      ), // 8
     ];
 
     if (isMobile) {
@@ -830,3 +839,4 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
     );
   }
 }
+

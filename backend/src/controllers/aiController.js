@@ -96,3 +96,4 @@ exports.handleProductSuggestion = async (req, res) => {
         res.status(500).json({ error: "Failed to get product suggestions from the AI engine." });
     }
 };
+

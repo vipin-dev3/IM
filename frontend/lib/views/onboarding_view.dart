@@ -644,18 +644,18 @@ class _OnboardingViewState extends State<OnboardingView> {
                               color: AppColors.success.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Row(
+                            child: Row(
                               children: [
                                 Container(
                                   width: 6,
                                   height: 6,
-                                  decoration: BoxDecoration(
+                                  decoration: const BoxDecoration(
                                     color: AppColors.success,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                                SizedBox(width: 6),
-                                Text(
+                                const SizedBox(width: 6),
+                                const Text(
                                   "Real-time Sync Active",
                                   style: TextStyle(
                                     fontSize: 10,
@@ -1289,18 +1289,18 @@ class _OnboardingViewState extends State<OnboardingView> {
               ),
             ],
           ),
-          const Row(
+          Row(
             children: [
               Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.success,
                   shape: BoxShape.circle,
                 ),
               ),
-              SizedBox(width: 8),
-              Text(
+              const SizedBox(width: 8),
+              const Text(
                 "All Systems Operational",
                 style: TextStyle(
                   fontSize: 11,
@@ -1315,3 +1315,4 @@ class _OnboardingViewState extends State<OnboardingView> {
     );
   }
 }
+
