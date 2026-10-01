@@ -43,44 +43,18 @@ class AuthService {
 
   AuthSession? get currentSession => _currentSession;
 
-  Future<void> signUpWithEmailAndPassword({
+  Future<AuthSession> signUpWithEmailAndPassword({
     required String email,
     required String password,
     String? fullName,
     String? languageCode,
-  }) async {
-    try {
-      final response = await _httpClient.post(
-        Uri.parse('$_baseUrl/auth/signup'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'fullName': fullName ?? '',
-          'email': email.trim(),
-          'password': password,
-        }),
-      ).timeout(const Duration(seconds: 10));
-
-      final data = _decodeResponse(response.body);
-
-      if (response.statusCode == 429) {
-        throw const AuthServiceException(
-          'Too many attempts. Please try again in a few minutes.',
-          code: 'too-many-requests',
-        );
-      }
-
-      if (response.statusCode != 201) {
-        throw AuthServiceException(
-          data['error']?.toString() ?? 'Registration failed. Please try again.',
-        );
-      }
-    } on AuthServiceException {
-      rethrow;
-    } catch (_) {
-      throw const AuthServiceException(
-        'Network error. Please check your connection and try again.',
-      );
-    }
+  }) {
+    return _authenticate(
+      endpoint: '/auth/signup',
+      email: email,
+      password: password,
+      fullName: fullName,
+    );
   }
 
   Future<AuthSession> signInWithEmailAndPassword({
@@ -156,6 +130,7 @@ class AuthService {
     required String endpoint,
     required String email,
     required String password,
+    String? fullName,
   }) async {
     try {
       final response = await _httpClient.post(
@@ -164,6 +139,7 @@ class AuthService {
         body: jsonEncode({
           'email': email.trim(),
           'password': password,
+          if (fullName != null && fullName.isNotEmpty) 'fullName': fullName,
         }),
       ).timeout(const Duration(seconds: 10)); // Added timeout to prevent hanging
 

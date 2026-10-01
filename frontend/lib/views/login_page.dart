@@ -3,7 +3,6 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
 import '../services/auth_service.dart';
-import 'verification_pending_view.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
@@ -34,8 +33,6 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   bool _isSignUpMode = false;
   bool _isPasswordHidden = true;
-  bool _isVerificationPending = false;
-  String _pendingEmail = '';
   String? _errorMessage;
 
   @override
@@ -67,10 +64,7 @@ class _LoginPageState extends State<LoginPage> {
           email: _emailController.text.trim(),
           password: _passwordController.text,
         );
-        setState(() {
-          _pendingEmail = _emailController.text.trim();
-          _isVerificationPending = true;
-        });
+        if (mounted) widget.onLoginSuccess();
       } else {
         await _authService.signInWithEmailAndPassword(
           email: _emailController.text.trim(),
@@ -121,17 +115,6 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isVerificationPending) {
-      return VerificationPendingView(
-        email: _pendingEmail,
-        isDark: widget.isDark,
-        onGoToLogin: () => setState(() {
-          _isVerificationPending = false;
-          _isSignUpMode = false;
-        }),
-      );
-    }
-
     final title = _isSignUpMode ? 'Create Account' : 'Welcome to IMA';
     final actionLabel = _isSignUpMode ? 'Create Account' : 'Sign In';
 

@@ -67,24 +67,30 @@ exports.signUp = async (req, res) => {
 
     try {
         const hashedPassword = await bcrypt.hash(password, 10);
-        const verificationToken = crypto.randomBytes(32).toString('hex');
 
         const result = await pool.query(
-            `INSERT INTO users (full_name, email, password_hash, email_verified, verification_token, verification_sent_at)
-             VALUES ($1, $2, $3, FALSE, $4, CURRENT_TIMESTAMP)
-             RETURNING id, full_name, email, email_verified`,
-            [fullName || '', email, hashedPassword, verificationToken]
+            `INSERT INTO users (full_name, email, password_hash, email_verified)
+             VALUES ($1, $2, $3, TRUE)
+             RETURNING id, full_name, email, email_verified, store_id, role`,
+            [fullName || '', email, hashedPassword]
         );
 
         const user = result.rows[0];
-
-        // Send the real verification email (falls back to console log if
-        // EMAIL_USER/EMAIL_PASS aren't set in .env).
-        await emailService.sendVerificationEmail(email, verificationToken);
+        const accessToken = generateAccessToken(user);
+        const refreshToken = await generateRefreshToken(user);
 
         res.status(201).json({
-            message: 'Registration successful. Please check your email to verify your account.',
-            user: { id: user.id, email: user.email, email_verified: user.email_verified }
+            message: 'Registration successful.',
+            token: accessToken,
+            accessToken,
+            refreshToken,
+            user: {
+                id: user.id,
+                email: user.email,
+                email_verified: true,
+                store_id: user.store_id,
+                role: user.role
+            }
         });
     } catch (err) {
         if (err.code === '23505') return res.status(400).json({ error: 'An account with this email address is already registered.' });
@@ -134,8 +140,10 @@ exports.login = async (req, res) => {
 
         if (!match) return res.status(401).json({ error: 'The email or password you entered is incorrect.' });
 
+        // Direct login: Auto-verify if not already verified
         if (!user.email_verified) {
-            return res.status(403).json({ error: 'Please verify your email before logging in.' });
+            await pool.query('UPDATE users SET email_verified = TRUE WHERE id = $1', [user.id]);
+            user.email_verified = true;
         }
 
         const accessToken = generateAccessToken(user);

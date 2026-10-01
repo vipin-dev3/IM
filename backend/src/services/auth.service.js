@@ -76,15 +76,11 @@ class AuthService {
 
     async createUser({ fullName, email, password }) {
         const passwordHash = await this.hashPassword(password);
-        const verificationToken = jwt.sign({ email }, ACCESS_TOKEN_SECRET, { expiresIn: '24h' });
 
         const { rows } = await pool.query(
-            'INSERT INTO users (full_name, email, password_hash, verification_token, verification_sent_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING id, full_name, email, role, created_at',
-            [fullName, email, passwordHash, verificationToken]
+            'INSERT INTO users (full_name, email, password_hash, email_verified) VALUES ($1, $2, $3, TRUE) RETURNING id, full_name, email, role, email_verified, created_at',
+            [fullName, email, passwordHash]
         );
-
-        // Send Real Email
-        await emailService.sendVerificationEmail(email, verificationToken);
 
         return rows[0];
     }

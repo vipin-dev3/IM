@@ -55,6 +55,9 @@ const initDB = async () => {
         await addColumnIfMissing('users', 'verification_token', 'VARCHAR(255)');
         await addColumnIfMissing('users', 'verification_sent_at', 'TIMESTAMP');
         await addColumnIfMissing('users', 'store_id', 'INTEGER');
+        try {
+            await pool.query('UPDATE users SET email_verified = TRUE WHERE email_verified = FALSE;');
+        } catch (e) { /* ignore */ }
 
         await pool.query(`
             CREATE TABLE IF NOT EXISTS refresh_tokens (
