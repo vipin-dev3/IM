@@ -111,123 +111,133 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        child: Column(
+    return Scaffold(
+      backgroundColor: AppColors.bg(isDark),
+      appBar: AppBar(
+        backgroundColor: AppColors.surface(isDark),
+        foregroundColor: AppColors.textMain(isDark),
+        elevation: 0,
+        leading: Navigator.canPop(context)
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                tooltip: "Back to Dashboard",
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
+        title: Row(
           children: [
-            // Top Bar
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.surface(isDark),
-                border: Border(bottom: BorderSide(color: AppColors.border(isDark))),
+                gradient: LinearGradient(
+                  colors: [AppColors.primary(isDark), AppColors.indigo500],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Row(
+              child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppColors.primary(isDark), AppColors.indigo500],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                  Row(
+                    children: [
+                      Text(
+                        "Groq Enterprise AI Copilot",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textMain(isDark),
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              "Groq Enterprise AI Copilot",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.textMain(isDark),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.emerald500.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                "Postgres Connected",
-                                style: TextStyle(
-                                  color: AppColors.emerald500,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.emerald500.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                        Text(
-                          "Ask natural questions about sales, inventory velocity, SKU valuations, or revenue.",
-                          style: AppColors.muted(isDark).copyWith(fontSize: 12),
+                        child: const Text(
+                          "Postgres Connected",
+                          style: TextStyle(
+                            color: AppColors.emerald500,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  if (_messages.isNotEmpty)
-                    IconButton(
-                      icon: const Icon(Icons.delete_sweep_outlined),
-                      tooltip: "Clear chat",
-                      onPressed: () => setState(() => _messages.clear()),
-                    ),
+                  Text(
+                    "Ask natural questions about sales, inventory velocity, SKU valuations, or revenue.",
+                    style: AppColors.muted(isDark).copyWith(fontSize: 11),
+                  ),
                 ],
               ),
             ),
-
-            // Message Stream
-            Expanded(
-              child: _messages.isEmpty
-                  ? _buildWelcomeState(isDark)
-                  : ListView.builder(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, index) {
-                        return _buildChatBubble(_messages[index], isDark);
-                      },
-                    ),
+          ],
+        ),
+        actions: [
+          if (_messages.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.delete_sweep_outlined),
+              tooltip: "Clear chat",
+              onPressed: () => setState(() => _messages.clear()),
             ),
-
-            // Thinking State
-            if (_isLoading)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                child: Row(
-                  children: [
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      "Querying ERP database and synthesizing insights...",
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontStyle: FontStyle.italic,
-                        color: AppColors.textMuted(isDark),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1000),
+          child: Column(
+            children: [
+              // Message Stream
+              Expanded(
+                child: _messages.isEmpty
+                    ? _buildWelcomeState(isDark)
+                    : ListView.builder(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                        itemCount: _messages.length,
+                        itemBuilder: (context, index) {
+                          return _buildChatBubble(_messages[index], isDark);
+                        },
                       ),
-                    ),
-                  ],
-                ),
               ),
 
-            // Input Bar
-            _buildInputArea(isDark),
-          ],
+              // Thinking State
+              if (_isLoading)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  child: Row(
+                    children: [
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        "Querying ERP database and synthesizing insights...",
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic,
+                          color: AppColors.textMuted(isDark),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Input Bar
+              _buildInputArea(isDark),
+            ],
+          ),
         ),
       ),
     );
