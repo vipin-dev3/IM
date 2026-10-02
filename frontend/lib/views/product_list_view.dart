@@ -7,7 +7,13 @@ class ProductListView extends StatefulWidget {
   final Function(String) onDelete;
   final Function(Map<String, dynamic>) onEdit;
 
-  const ProductListView({super.key, required this.products, required this.isDark, required this.onDelete, required this.onEdit});
+  const ProductListView({
+    super.key, 
+    required this.products, 
+    required this.isDark, 
+    required this.onDelete, 
+    required this.onEdit,
+  });
 
   @override
   State<ProductListView> createState() => _ProductListViewState();
@@ -15,23 +21,24 @@ class ProductListView extends StatefulWidget {
 
 class _ProductListViewState extends State<ProductListView> {
   String _searchQuery = '';
+  String _selectedStockFilter = 'All';
 
-  // NEW: Safety Guardrail for Destructive Actions
   void _confirmDelete(BuildContext context, String productId, String productName) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface(widget.isDark),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             const Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
             const SizedBox(width: 12),
-            Text("Confirm Deletion", style: Theme.of(context).textTheme.titleLarge),
+            Text("Confirm Deletion", style: TextStyle(color: AppColors.textMain(widget.isDark), fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
-          "Are you sure you want to permanently delete $productName? This action cannot be undone and will remove it from the master catalog.", 
-          style: Theme.of(context).textTheme.bodyMedium
+          "Are you sure you want to permanently delete \"$productName\"? This action will remove it from the master catalog.", 
+          style: TextStyle(color: AppColors.textSub(widget.isDark)),
         ),
         actions: [
           TextButton(
@@ -39,10 +46,14 @@ class _ProductListViewState extends State<ProductListView> {
             child: Text("Cancel", style: TextStyle(color: AppColors.textMuted(widget.isDark))),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent, 
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
             onPressed: () {
               Navigator.pop(ctx);
-              widget.onDelete(productId); // Execute the deletion only after confirmation
+              widget.onDelete(productId);
             },
             child: const Text("Delete Product"),
           )
@@ -52,245 +63,129 @@ class _ProductListViewState extends State<ProductListView> {
   }
 
   void _showProductDetails(BuildContext context, dynamic product) {
-    int qty = int.tryParse(product['total_quantity']?.toString() ?? '') ?? int.tryParse(product['quantity']?.toString() ?? '') ?? 0;
-    
+    int qty = int.tryParse(product['total_quantity']?.toString() ?? '') 
+           ?? int.tryParse(product['quantity']?.toString() ?? '') 
+           ?? 0;
+    double mrp = double.tryParse(product['mrp']?.toString() ?? '') ?? 0.0;
+    double cost = double.tryParse(product['cost']?.toString() ?? '') ?? 0.0;
+    double margin = (mrp > 0 && cost > 0) ? (((mrp - cost) / mrp) * 100) : 0.0;
+
     showDialog(
       context: context,
       builder: (ctx) {
         return Dialog(
           backgroundColor: AppColors.surface(widget.isDark),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 550),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.all(28.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: BorderRadius.circular(12)),
-                            child: Text(product['product_code'] ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryVibrant.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              product['product_code'] ?? 'CODE',
+                              style: const TextStyle(color: AppColors.primaryVibrant, fontWeight: FontWeight.bold, fontSize: 12),
+                            ),
                           ),
-                          IconButton(
-                            icon: Icon(Icons.close, color: AppColors.textMain(widget.isDark)),
-                            onPressed: () => Navigator.of(ctx).pop(),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                          )
+                          const SizedBox(width: 8),
+                          if (product['category_id'] != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.inputBg(widget.isDark),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                product['category_id'].toString(),
+                                style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark)),
+                              ),
+                            ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      Text(product['product_name'] ?? 'Unknown Product', style: Theme.of(context).textTheme.headlineSmall?.copyWith(height: 1.2)),
-                      const SizedBox(height: 4),
-                      Text("SKU: ${product['sku'] ?? 'N/A'}", style: TextStyle(fontFamily: 'Courier', fontSize: 14, color: AppColors.textMuted(widget.isDark))),
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
                     ],
                   ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 14),
+                  Text(
+                    product['product_name'] ?? 'Unknown Product',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.textMain(widget.isDark),
+                    ),
+                  ),
+                  Text(
+                    "SKU: ${product['sku'] ?? 'N/A'}",
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark)),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Financial Matrix Card
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.inputBg(widget.isDark),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildSectionTitle("Classification"),
-                        _buildDetailRow("Brand", product['brand']),
-                        _buildDetailRow("Category", product['category_id']),
-                        _buildDetailRow("Sub-Category", product['sub_category_id']),
-                        _buildDetailRow("GTIN / Barcode", product['gtin']),
-                        _buildDetailRow("HSN Code", product['hsn_code']),
-                        
-                        const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider(height: 1)),
-                        
-                        _buildSectionTitle("Physical Specifications"),
-                        _buildDetailRow("Color", product['color']),
-                        _buildDetailRow("Size", product['size']),
-                        _buildDetailRow("Material", product['material']),
-                        _buildDetailRow("Power/Rating", product['power']), 
-                        _buildDetailRow("Unit of Measure", product['uom']),
-                        
-                        const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider(height: 1)),
-                        
-                        _buildSectionTitle("Financials & Stock"),
-                        _buildDetailRow("Base Cost", "₹${product['cost'] ?? '0.00'}"),
-                        _buildDetailRow("M.R.P", "₹${product['mrp'] ?? '0.00'}"),
-                        
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: qty <= 5 ? Colors.red.withOpacity(0.05) : Colors.green.withOpacity(0.05),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: qty <= 5 ? Colors.red.withOpacity(0.3) : Colors.green.withOpacity(0.3))
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("Available Physical Stock", style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
-                              Text(qty.toString(), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: qty <= 5 ? Colors.red : Colors.green)),
-                            ],
-                          ),
-                        )
+                        _buildDetailStat("Base Cost", "₹${cost.toStringAsFixed(2)}"),
+                        _buildDetailStat("Selling MRP", "₹${mrp.toStringAsFixed(2)}"),
+                        _buildDetailStat("Profit Margin", "${margin.toStringAsFixed(1)}%", color: AppColors.success),
+                        _buildDetailStat("Current Stock", "$qty Units", color: qty <= 5 ? AppColors.accentAmber : AppColors.success),
                       ],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }
-    );
-  }
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(title, style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontWeight: FontWeight.w800, 
-        letterSpacing: 1.2, 
-        color: Theme.of(context).colorScheme.primary.withOpacity(0.8)
-      )),
-    );
-  }
+                  const SizedBox(height: 20),
+                  const Divider(height: 1),
+                  const SizedBox(height: 16),
 
-  Widget _buildDetailRow(String label, dynamic value) {
-    String displayValue = (value == null || value.toString().trim().isEmpty) ? 'N/A' : value.toString();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 140, child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500))),
-          Expanded(child: Text(displayValue, style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold))),
-        ],
-      ),
-    );
-  }
+                  _buildDetailRow("Brand", product['brand']),
+                  _buildDetailRow("Category", product['category_id'] ?? product['category']),
+                  _buildDetailRow("Sub-Category", product['sub_category_id'] ?? product['sub_category']),
+                  _buildDetailRow("HSN Tax Code", product['hsn_code']),
+                  _buildDetailRow("Barcode / GTIN", product['gtin']),
+                  _buildDetailRow("Unit of Measure", product['uom']),
 
-  @override
-  Widget build(BuildContext context) {
-    final bool isMobile = MediaQuery.of(context).size.width < 700;
-
-    final filteredProducts = widget.products.where((product) {
-      final name = (product['product_name'] ?? '').toString().toLowerCase();
-      final pCode = (product['product_code'] ?? '').toString().toLowerCase();
-      final sku = (product['sku'] ?? '').toString().toLowerCase();
-      final query = _searchQuery.toLowerCase();
-      return name.contains(query) || pCode.contains(query) || sku.contains(query);
-    }).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        isMobile 
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Inventory Table", style: Theme.of(context).textTheme.headlineLarge),
-                const SizedBox(height: 16),
-                _buildSearchBar(isMobile),
-              ],
-            )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text("Inventory Table", style: Theme.of(context).textTheme.headlineLarge),
-                _buildSearchBar(isMobile),
-              ],
-            ),
-        const SizedBox(height: 24),
-        
-        Expanded(
-          child: widget.products.isEmpty 
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.inventory_2_outlined, size: 64, color: AppColors.border(widget.isDark)),
-                    const SizedBox(height: 16),
-                    Text("Your inventory is empty.", style: TextStyle(fontSize: 18, color: AppColors.textMuted(widget.isDark))),
-                  ],
-                )
-              )
-            : filteredProducts.isEmpty
-              ? Center(child: Text("No products found matching your search.", style: TextStyle(fontSize: 16, color: AppColors.textMuted(widget.isDark))))
-              : isMobile 
-                  ? RefreshIndicator(
-                      onRefresh: () async {
-                        // This view depends on parent refreshing via onSaveComplete or similar
-                        // For now we assume parent manages data, but we provide the UI
-                      },
-                      child: _buildMobileList(filteredProducts),
-                    )
-                  : _buildDesktopTable(filteredProducts),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMobileList(List<dynamic> filteredProducts) {
-    return ListView.builder(
-      itemCount: filteredProducts.length,
-      itemBuilder: (context, index) {
-        final product = filteredProducts[index];
-        int qty = int.tryParse(product['total_quantity']?.toString() ?? '') ?? int.tryParse(product['quantity']?.toString() ?? '') ?? 0;
-        bool isLowStock = qty <= 5;
-        String safeId = product['product_code'] ?? '';
-
-        return Card(
-          margin: const EdgeInsets.only(bottom: 16),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(safeId, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)),
-                    Text("₹${product['mrp'] ?? '0'}", style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w800)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(product['product_name'] ?? '-', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text("SKU: ${product['sku'] ?? '-'}", style: TextStyle(fontFamily: 'Courier', fontSize: 13, color: AppColors.textMuted(widget.isDark))),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(color: isLowStock ? Colors.red.withOpacity(0.1) : Colors.green.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-                      child: Row(
-                        children: [
-                          Icon(isLowStock ? Icons.warning_amber_rounded : Icons.check_circle_outline, size: 16, color: isLowStock ? Colors.red : Colors.green),
-                          const SizedBox(width: 6),
-                          Text("$qty In Stock", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: isLowStock ? Colors.red : Colors.green)),
-                        ],
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.edit_rounded, size: 16),
+                        label: const Text("Edit SKU", style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryVibrant,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          widget.onEdit(product);
+                        },
                       ),
-                    ),
-                    Row(
-                      children: [
-                        IconButton(icon: Icon(Icons.visibility_outlined, color: Colors.blue.shade400, size: 22), onPressed: () => _showProductDetails(context, product)),
-                        IconButton(icon: Icon(Icons.edit_rounded, color: AppColors.textMuted(widget.isDark), size: 22), onPressed: () => widget.onEdit(product)),
-                        // UPDATED: Connected to confirmation dialog
-                        IconButton(icon: const Icon(Icons.delete_rounded, color: Colors.redAccent, size: 22), onPressed: () => _confirmDelete(context, safeId, product['product_name'] ?? 'this item')),
-                      ],
-                    )
-                  ],
-                )
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -298,93 +193,369 @@ class _ProductListViewState extends State<ProductListView> {
     );
   }
 
-  Widget _buildDesktopTable(List<dynamic> filteredProducts) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface(widget.isDark),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border(widget.isDark).withOpacity(0.5)),
-        boxShadow: AppDesign.softShadow,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        width: double.infinity,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SingleChildScrollView(
-            child: DataTable(
-              headingRowColor: WidgetStateProperty.all(AppColors.inputBg(widget.isDark)),
-              dataRowMinHeight: 60,
-              dataRowMaxHeight: 60,
-              horizontalMargin: 24,
-              columns: [
-                DataColumn(label: Text('PROD CODE', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-                DataColumn(label: Text('PRODUCT NAME', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-                DataColumn(label: Text('SYSTEM SKU', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-                DataColumn(label: Text('STOCK', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-                DataColumn(label: Text('MRP', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-                DataColumn(label: Text('ACTIONS', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-              ],
-              rows: filteredProducts.map((product) {
-                int qty = int.tryParse(product['total_quantity']?.toString() ?? '') ?? int.tryParse(product['quantity']?.toString() ?? '') ?? 0;
-                bool isLowStock = qty <= 5;
-                String safeId = product['product_code'] ?? '';
-                
-                return DataRow(cells: [
-                  DataCell(
-                    Text(
-                      safeId,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                  DataCell(Text(product['product_name'] ?? '-', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                  DataCell(Text(product['sku'] ?? '-', style: TextStyle(fontFamily: 'Courier', fontSize: 12, color: AppColors.textMuted(widget.isDark)))),
-                  DataCell(
-                    Row(
-                      children: [
-                        Text(qty.toString(), style: TextStyle(fontWeight: FontWeight.bold, color: isLowStock ? Colors.red : Colors.green)),
-                        if(isLowStock) const SizedBox(width: 6),
-                        if(isLowStock) const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 16),
-                      ],
-                    )
-                  ),
-                  DataCell(Text("₹${product['mrp'] ?? '0'}", style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                  DataCell(Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(icon: Icon(Icons.visibility_outlined, color: Colors.blue.shade400, size: 20), onPressed: () => _showProductDetails(context, product), tooltip: "View Details"),
-                      IconButton(icon: Icon(Icons.edit_rounded, color: AppColors.textMuted(widget.isDark), size: 20), onPressed: () => widget.onEdit(product), tooltip: "Edit Item"),
-                      // UPDATED: Connected to confirmation dialog
-                      IconButton(icon: const Icon(Icons.delete_rounded, color: Colors.redAccent, size: 20), onPressed: () => _confirmDelete(context, safeId, product['product_name'] ?? 'this item'), tooltip: "Delete Item"),
-                    ],
-                  )),
-                ]);
-              }).toList(),
-            ),
+  Widget _buildDetailStat(String label, String value, {Color? color}) {
+    return Column(
+      children: [
+        Text(label, style: TextStyle(fontSize: 10, color: AppColors.textMuted(widget.isDark))),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w900,
+            color: color ?? AppColors.textMain(widget.isDark),
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildDetailRow(String label, dynamic value) {
+    String displayValue = (value == null || value.toString().trim().isEmpty) ? '—' : value.toString();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark))),
+          Text(displayValue, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
+        ],
       ),
     );
   }
 
-  Widget _buildSearchBar(bool isMobile) {
-    return SizedBox(
-      width: isMobile ? double.infinity : 350,
-      height: 45,
-      child: TextField(
-        onChanged: (value) => setState(() => _searchQuery = value),
-        style: TextStyle(color: AppColors.textMain(widget.isDark)),
-        decoration: InputDecoration(
-          hintText: 'Search by Code, Name, or SKU...',
-          prefixIcon: Icon(Icons.search, color: AppColors.textMuted(widget.isDark)),
-          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: AppColors.border(widget.isDark))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide(color: Theme.of(context).colorScheme.primary, width: 2)),
+  @override
+  Widget build(BuildContext context) {
+    final bool isMobile = MediaQuery.of(context).size.width < 800;
+
+    // Filter by Search Query
+    final filteredProducts = widget.products.where((product) {
+      final name = (product['product_name'] ?? '').toString().toLowerCase();
+      final pCode = (product['product_code'] ?? '').toString().toLowerCase();
+      final sku = (product['sku'] ?? '').toString().toLowerCase();
+      final cat = (product['category'] ?? product['category_id'] ?? '').toString();
+      final query = _searchQuery.toLowerCase();
+
+      final matchesQuery = query.isEmpty || name.contains(query) || pCode.contains(query) || sku.contains(query) || cat.toLowerCase().contains(query);
+
+      int qty = int.tryParse(product['total_quantity']?.toString() ?? '') 
+             ?? int.tryParse(product['quantity']?.toString() ?? '') 
+             ?? 0;
+
+      bool matchesStock = true;
+      if (_selectedStockFilter == 'In Stock') {
+        matchesStock = qty > 5;
+      } else if (_selectedStockFilter == 'Low Stock') {
+        matchesStock = qty > 0 && qty <= 5;
+      } else if (_selectedStockFilter == 'Depleted') {
+        matchesStock = qty <= 0;
+      }
+
+      return matchesQuery && matchesStock;
+    }).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header & Search Filter Bar
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.surface(widget.isDark),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border(widget.isDark).withValues(alpha: 0.7)),
+            boxShadow: AppDesign.cardShadow(widget.isDark),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text("Master Catalog", style: AppColors.h2(widget.isDark)),
+                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryVibrant.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              "${widget.products.length} SKUs",
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryVibrant),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text("Search, inspect, and update retail master inventory items.", style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark))),
+                    ],
+                  ),
+                  if (!isMobile)
+                    SizedBox(
+                      width: 280,
+                      child: TextField(
+                        onChanged: (val) => setState(() => _searchQuery = val),
+                        style: TextStyle(fontSize: 13, color: AppColors.textMain(widget.isDark)),
+                        decoration: InputDecoration(
+                          hintText: "Filter by name or SKU...",
+                          prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                          filled: true,
+                          fillColor: AppColors.inputBg(widget.isDark),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              if (isMobile) ...[
+                const SizedBox(height: 14),
+                TextField(
+                  onChanged: (val) => setState(() => _searchQuery = val),
+                  style: TextStyle(fontSize: 13, color: AppColors.textMain(widget.isDark)),
+                  decoration: InputDecoration(
+                    hintText: "Filter by name or SKU...",
+                    prefixIcon: const Icon(Icons.search_rounded, size: 18),
+                    filled: true,
+                    fillColor: AppColors.inputBg(widget.isDark),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+
+              // Stock Status Filter Chips
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ...["All", "In Stock", "Low Stock", "Depleted"].map((status) {
+                      final isSelected = _selectedStockFilter == status;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(status),
+                          selected: isSelected,
+                          selectedColor: AppColors.primaryVibrant,
+                          backgroundColor: AppColors.inputBg(widget.isDark),
+                          labelStyle: TextStyle(
+                            color: isSelected ? Colors.white : AppColors.textMain(widget.isDark),
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                            fontSize: 11,
+                          ),
+                          onSelected: (val) {
+                            if (val) setState(() => _selectedStockFilter = status);
+                          },
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
+
+        const SizedBox(height: 20),
+
+        // Product Table or Cards
+        Expanded(
+          child: widget.products.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.inventory_2_outlined, size: 54, color: AppColors.textMuted(widget.isDark)),
+                      const SizedBox(height: 14),
+                      Text("Your master catalog is empty.", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
+                      const SizedBox(height: 4),
+                      Text("Use \"Add Product\" to register your first retail item.", style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark))),
+                    ],
+                  ),
+                )
+              : filteredProducts.isEmpty
+                  ? Center(
+                      child: Text("No items match your filter criteria.", style: TextStyle(fontSize: 14, color: AppColors.textMuted(widget.isDark))),
+                    )
+                  : _buildDataTable(filteredProducts),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDataTable(List<dynamic> filteredProducts) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface(widget.isDark),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border(widget.isDark).withValues(alpha: 0.7)),
+        boxShadow: AppDesign.cardShadow(widget.isDark),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ListView.separated(
+        itemCount: filteredProducts.length,
+        separatorBuilder: (context, index) => Divider(
+          height: 1,
+          color: AppColors.border(widget.isDark).withValues(alpha: 0.4),
+        ),
+        itemBuilder: (ctx, i) {
+          final product = filteredProducts[i];
+          final safeId = product['product_code'] ?? '';
+          final name = product['product_name'] ?? 'Unnamed Product';
+          final sku = product['sku'] ?? 'N/A';
+          final mrp = double.tryParse(product['mrp']?.toString() ?? '') ?? 0.0;
+          final cost = double.tryParse(product['cost']?.toString() ?? '') ?? 0.0;
+          final qty = int.tryParse(product['total_quantity']?.toString() ?? '') 
+                   ?? int.tryParse(product['quantity']?.toString() ?? '') 
+                   ?? 0;
+
+          final isLowStock = qty <= 5 && qty > 0;
+          final isDepleted = qty <= 0;
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            child: Row(
+              children: [
+                // Product Avatar / Leading Icon
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryVibrant.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.inventory_2_rounded, color: AppColors.primaryVibrant, size: 20),
+                ),
+                const SizedBox(width: 16),
+
+                // Name & SKU
+                Expanded(
+                  flex: 4,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: AppColors.textMain(widget.isDark),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: AppColors.inputBg(widget.isDark),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              sku,
+                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textMuted(widget.isDark)),
+                            ),
+                          ),
+                          if (product['category_id'] != null) ...[
+                            const SizedBox(width: 6),
+                            Text("• ${product['category_id']}", style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark))),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                // MRP & Cost
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "₹${mrp.toStringAsFixed(2)}",
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                          color: AppColors.textMain(widget.isDark),
+                        ),
+                      ),
+                      if (cost > 0)
+                        Text(
+                          "Cost: ₹${cost.toStringAsFixed(0)}",
+                          style: TextStyle(fontSize: 10, color: AppColors.textMuted(widget.isDark)),
+                        ),
+                    ],
+                  ),
+                ),
+
+                // Live Stock Level Badge
+                Expanded(
+                  flex: 3,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isDepleted
+                          ? Colors.redAccent.withValues(alpha: 0.12)
+                          : (isLowStock ? AppColors.accentAmber.withValues(alpha: 0.12) : AppColors.success.withValues(alpha: 0.12)),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isDepleted ? Icons.cancel_outlined : (isLowStock ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded),
+                          size: 14,
+                          color: isDepleted ? Colors.redAccent : (isLowStock ? AppColors.accentAmber : AppColors.success),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          isDepleted ? "Out of Stock" : "$qty in Stock",
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: isDepleted ? Colors.redAccent : (isLowStock ? AppColors.accentAmber : AppColors.success),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Action Buttons
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.visibility_outlined, size: 18),
+                      tooltip: "Inspect Details",
+                      onPressed: () => _showProductDetails(context, product),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      tooltip: "Edit Item",
+                      onPressed: () => widget.onEdit(product),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
+                      tooltip: "Delete SKU",
+                      onPressed: () => _confirmDelete(context, safeId, name),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

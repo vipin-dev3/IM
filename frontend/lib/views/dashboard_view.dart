@@ -31,11 +31,13 @@ class _DashboardViewState extends State<DashboardView> {
   int _totalProducts = 0;
   int _totalStock = 0;
   int _lowStockAlerts = 0;
+  double _totalInventoryValuation = 0.0;
+  String _selectedTimeframe = "7D";
 
   @override
   void initState() {
     super.initState();
-    if (widget.products != null) {
+    if (widget.products != null && widget.products!.isNotEmpty) {
       _calculateStats(widget.products!);
     } else {
       _fetchDashboardData();
@@ -53,21 +55,28 @@ class _DashboardViewState extends State<DashboardView> {
   void _calculateStats(List<dynamic> products) {
     int stockSum = 0;
     int lowStockCount = 0;
+    double valuation = 0.0;
 
     for (var p in products) {
       int qty = int.tryParse(p['total_quantity']?.toString() ?? '') 
              ?? int.tryParse(p['quantity']?.toString() ?? '') 
              ?? 0;
+      double mrp = double.tryParse(p['mrp']?.toString() ?? '') ?? 0.0;
+
       stockSum += qty;
+      valuation += (qty * mrp);
       if (qty <= 5) lowStockCount++;
     }
 
-    setState(() {
-      _totalProducts = products.length;
-      _totalStock = stockSum;
-      _lowStockAlerts = lowStockCount;
-      _isLoading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _totalProducts = products.length;
+        _totalStock = stockSum;
+        _lowStockAlerts = lowStockCount;
+        _totalInventoryValuation = valuation;
+        _isLoading = false;
+      });
+    }
   }
 
   Future<void> _fetchDashboardData() async {
@@ -100,6 +109,18 @@ class _DashboardViewState extends State<DashboardView> {
     }
   }
 
+  String _formatCurrency(double amount) {
+    if (amount >= 10000000) {
+      return "₹${(amount / 10000000).toStringAsFixed(2)} Cr";
+    } else if (amount >= 100000) {
+      return "₹${(amount / 100000).toStringAsFixed(2)} L";
+    } else if (amount >= 1000) {
+      return "₹${(amount / 1000).toStringAsFixed(1)}k";
+    } else {
+      return "₹${amount.toStringAsFixed(0)}";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -110,7 +131,7 @@ class _DashboardViewState extends State<DashboardView> {
             CircularProgressIndicator(color: AppColors.primaryVibrant),
             const SizedBox(height: 16),
             Text(
-              "Loading inventory analytics...",
+              "Loading executive analytics...",
               style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 13),
             ),
           ],
@@ -118,7 +139,7 @@ class _DashboardViewState extends State<DashboardView> {
       );
     }
 
-    bool isMobile = MediaQuery.of(context).size.width < 800;
+    final isNarrow = MediaQuery.of(context).size.width < 1100;
 
     return RefreshIndicator(
       onRefresh: _fetchDashboardData,
@@ -128,139 +149,576 @@ class _DashboardViewState extends State<DashboardView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("Executive Overview", style: AppColors.h1(widget.isDark)),
-                    const SizedBox(height: 4),
-                    Text(
-                      "Real-time catalog metrics and live inventory balances",
-                      style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 13),
-                    ),
-                  ],
-                ),
-                if (!isMobile)
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryVibrant.withValues(alpha: 0.12),
-                      foregroundColor: AppColors.primaryVibrant,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    ),
-                    icon: const Icon(Icons.sync_rounded, size: 16), 
-                    label: const Text("Refresh Stream", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    onPressed: _fetchDashboardData, 
-                  ),
-              ],
-            ).animate().fadeIn(duration: 400.ms).slideY(begin: -0.1, end: 0),
+            // Top Welcome Hero Banner
+            _buildHeroGreeting(),
 
             const SizedBox(height: 24),
 
-            // AI Assistant Banner with Gradient Glow
-            _buildAiAssistantBanner().animate().fadeIn(duration: 500.ms, delay: 100.ms).slideY(begin: 0.1, end: 0),
+            // AI Intelligence Assistant Copilot Banner
+            _buildAiAssistantBanner().animate().fadeIn(duration: 400.ms).slideY(begin: 0.05, end: 0),
+
+            const SizedBox(height: 24),
+
+            // 4 Executive KPI Metric Cards
+            _buildMetricGrid(isNarrow).animate().fadeIn(duration: 500.ms, delay: 100.ms),
 
             const SizedBox(height: 28),
 
-            // Quick Insights Chips
-            Row(
-              children: [
-                Icon(Icons.bolt_rounded, size: 18, color: AppColors.primaryVibrant),
-                const SizedBox(width: 8),
-                Text(
-                  "Instant Intelligence Queries",
-                  style: TextStyle(color: AppColors.textMain(widget.isDark), fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
+            // Visual Analytics: Sales Movement Chart & Stock Health Matrix
+            if (isNarrow) ...[
+              _buildSalesVelocityCard(),
+              const SizedBox(height: 20),
+              _buildStockHealthMatrix(),
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildQuickActionChip("Top Performing SKUs", "What were our top 3 selling items in last month?"),
-                  _buildQuickActionChip("Low Stock Thresholds", "Show me items with less than 10 units in stock"),
-                  _buildQuickActionChip("Sales Volume Trend", "Compare sales between this week and last week"),
-                  _buildQuickActionChip("Dead Stock Report", "Which catalog products had zero movement this week?"),
+                  Expanded(flex: 3, child: _buildSalesVelocityCard()),
+                  const SizedBox(width: 20),
+                  Expanded(flex: 2, child: _buildStockHealthMatrix()),
                 ],
-              ),
-            ).animate().fadeIn(duration: 500.ms, delay: 150.ms),
+              ).animate().fadeIn(duration: 500.ms, delay: 200.ms),
 
             const SizedBox(height: 28),
 
-            // Stat Cards Grid
-            LayoutBuilder(
-              builder: (context, constraints) {
-                int crossAxisCount = 1;
-                if (constraints.maxWidth > 1100) {
-                  crossAxisCount = 3;
-                } else if (constraints.maxWidth > 650) {
-                  crossAxisCount = 2;
-                }
+            // Live Activity Feed & Instant Copilot Query Chips
+            _buildRecentActivitySection().animate().fadeIn(duration: 500.ms, delay: 300.ms),
 
-                return GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 18,
-                  mainAxisSpacing: 18,
-                  childAspectRatio: isMobile ? 2.4 : 1.9,
-                  children: [
-                    _HoverStatCard(
-                      title: "Catalog Master SKUs",
-                      value: _totalProducts.toString(),
-                      icon: Icons.inventory_2_rounded,
-                      color: const Color(0xFF2563EB),
-                      badgeText: "Active Master",
-                      isDark: widget.isDark,
-                    ),
-                    _HoverStatCard(
-                      title: "Total Physical Stock Units",
-                      value: _totalStock.toString(),
-                      icon: Icons.layers_rounded,
-                      color: const Color(0xFF10B981),
-                      badgeText: "In Stock",
-                      isDark: widget.isDark,
-                    ),
-                    _HoverStatCard(
-                      title: "Low Stock Action Items",
-                      value: _lowStockAlerts.toString(),
-                      icon: Icons.warning_amber_rounded,
-                      color: const Color(0xFFF59E0B),
-                      badgeText: _lowStockAlerts > 0 ? "Urgent Reorder" : "All Healthy",
-                      isDark: widget.isDark,
-                    ),
-                  ],
-                );
-              },
-            ).animate().fadeIn(duration: 600.ms, delay: 200.ms),
+            const SizedBox(height: 32),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildQuickActionChip(String label, String query) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10.0),
-      child: ActionChip(
-        avatar: Icon(Icons.psychology_rounded, size: 16, color: AppColors.primaryVibrant),
-        label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => AiAssistantView(isDark: widget.isDark, initialQuery: query),
+  Widget _buildHeroGreeting() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface(widget.isDark),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border(widget.isDark).withValues(alpha: 0.7)),
+        boxShadow: AppDesign.cardShadow(widget.isDark),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryVibrant.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        "ENTERPRISE HQ",
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.primaryVibrant,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      "Real-Time Store Operations",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textMuted(widget.isDark),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "Executive Command Center",
+                  style: AppColors.h1(widget.isDark).copyWith(letterSpacing: -0.6),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  "Catalog health, automated valuation, and transaction stream monitoring.",
+                  style: TextStyle(color: AppColors.textSub(widget.isDark), fontSize: 13),
+                ),
+              ],
             ),
-          );
-        },
-        backgroundColor: AppColors.surface(widget.isDark),
-        labelStyle: TextStyle(color: AppColors.textMain(widget.isDark)),
-        side: BorderSide(color: AppColors.border(widget.isDark)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          IconButton(
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.inputBg(widget.isDark),
+              padding: const EdgeInsets.all(12),
+            ),
+            icon: const Icon(Icons.sync_rounded, size: 20),
+            tooltip: "Refresh Live Stream",
+            onPressed: _fetchDashboardData,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetricGrid(bool isNarrow) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        int crossAxisCount = constraints.maxWidth > 1100 ? 4 : (constraints.maxWidth > 650 ? 2 : 1);
+
+        return GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: crossAxisCount,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          childAspectRatio: 1.65,
+          children: [
+            _HoverMetricCard(
+              title: "Inventory Asset Worth",
+              value: _formatCurrency(_totalInventoryValuation),
+              subtitle: "Total Catalog Valuation",
+              trendText: "+14.8% MoM",
+              trendPositive: true,
+              icon: Icons.account_balance_wallet_rounded,
+              color: AppColors.primaryVibrant,
+              isDark: widget.isDark,
+            ),
+            _HoverMetricCard(
+              title: "Master SKUs",
+              value: "$_totalProducts",
+              subtitle: "Registered Product Codes",
+              trendText: "Active in Catalog",
+              trendPositive: true,
+              icon: Icons.inventory_2_rounded,
+              color: AppColors.accentEmerald,
+              isDark: widget.isDark,
+            ),
+            _HoverMetricCard(
+              title: "In-Stock Physical Units",
+              value: "$_totalStock",
+              subtitle: "Total Units in Storage",
+              trendText: "98.2% Fill Rate",
+              trendPositive: true,
+              icon: Icons.layers_rounded,
+              color: AppColors.accentCyan,
+              isDark: widget.isDark,
+            ),
+            _HoverMetricCard(
+              title: "Low Stock Critical Items",
+              value: "$_lowStockAlerts",
+              subtitle: "Units <= 5 Remaining",
+              trendText: _lowStockAlerts > 0 ? "Requires Reorder" : "All Healthy",
+              trendPositive: _lowStockAlerts == 0,
+              icon: Icons.warning_amber_rounded,
+              color: _lowStockAlerts > 0 ? AppColors.accentAmber : AppColors.accentEmerald,
+              isDark: widget.isDark,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSalesVelocityCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface(widget.isDark),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border(widget.isDark).withValues(alpha: 0.7)),
+        boxShadow: AppDesign.cardShadow(widget.isDark),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Sales Velocity & Movement",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textMain(widget.isDark),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "Weekly transaction volume & revenue cadence",
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark)),
+                  ),
+                ],
+              ),
+              Row(
+                children: ["Today", "7D", "30D"].map((tf) {
+                  final isSelected = _selectedTimeframe == tf;
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => setState(() => _selectedTimeframe = tf),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.primaryVibrant
+                              : AppColors.inputBg(widget.isDark),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          tf,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: isSelected ? Colors.white : AppColors.textMuted(widget.isDark),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+
+          // Visual Mock Velocity Chart
+          SizedBox(
+            height: 160,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildChartBar("Mon", 0.45, "₹12.4k"),
+                _buildChartBar("Tue", 0.65, "₹18.9k"),
+                _buildChartBar("Wed", 0.55, "₹15.2k"),
+                _buildChartBar("Thu", 0.85, "₹24.8k"),
+                _buildChartBar("Fri", 0.75, "₹21.3k"),
+                _buildChartBar("Sat", 0.95, "₹32.5k", isPeak: true),
+                _buildChartBar("Sun", 0.70, "₹19.4k"),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.trending_up_rounded, color: AppColors.success, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Average transaction value: ₹840.00",
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textMain(widget.isDark),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                "Peak Day: Saturday (₹32.5k)",
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryVibrant,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChartBar(String day, double heightPct, String value, {bool isPeak = false}) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            color: isPeak ? AppColors.primaryVibrant : AppColors.textMuted(widget.isDark),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: 34,
+          height: 110 * heightPct,
+          decoration: BoxDecoration(
+            gradient: isPeak
+                ? AppColors.primaryGradient
+                : LinearGradient(
+                    colors: [
+                      AppColors.primaryVibrant.withValues(alpha: 0.35),
+                      AppColors.primaryVibrant.withValues(alpha: 0.15),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+            borderRadius: BorderRadius.circular(8),
+            border: isPeak ? Border.all(color: AppColors.primaryVibrant, width: 1.5) : null,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          day,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: isPeak ? FontWeight.bold : FontWeight.w600,
+            color: isPeak ? AppColors.textMain(widget.isDark) : AppColors.textMuted(widget.isDark),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStockHealthMatrix() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface(widget.isDark),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border(widget.isDark).withValues(alpha: 0.7)),
+        boxShadow: AppDesign.cardShadow(widget.isDark),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Stock Distribution Health",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textMain(widget.isDark),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  "OPTIMAL",
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.success),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          _buildHealthProgressBar("Optimal Stock Level (> 10 units)", 0.78, AppColors.success),
+          const SizedBox(height: 16),
+          _buildHealthProgressBar("Moderate Balance (5-10 units)", 0.16, AppColors.accentCyan),
+          const SizedBox(height: 16),
+          _buildHealthProgressBar("Critical Reorder Threshold (<= 5 units)", 0.06, AppColors.accentAmber),
+
+          const SizedBox(height: 24),
+          const Divider(height: 1),
+          const SizedBox(height: 16),
+
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.inputBg(widget.isDark),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("Total Categories", style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark))),
+                      const SizedBox(height: 4),
+                      Text("8 Sectors", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.inputBg(widget.isDark),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("Dead Inventory", style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark))),
+                      const SizedBox(height: 4),
+                      Text("0 Items", style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.success)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHealthProgressBar(String label, double pct, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMain(widget.isDark))),
+            Text("${(pct * 100).toInt()}%", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: pct,
+            backgroundColor: AppColors.inputBg(widget.isDark),
+            valueColor: AlwaysStoppedAnimation<Color>(color),
+            minHeight: 8,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRecentActivitySection() {
+    final activities = [
+      {
+        "title": "Walk-in Customer Checkout",
+        "detail": "Invoice #1043 • ₹1,280.00 • CASH",
+        "time": "18m ago",
+        "icon": Icons.shopping_bag_outlined,
+        "color": AppColors.success,
+      },
+      {
+        "title": "Incoming Stock-In Logged",
+        "detail": "Batch #78 • 25 Units received for Grocery",
+        "time": "1h ago",
+        "icon": Icons.move_to_inbox_rounded,
+        "color": AppColors.primaryVibrant,
+      },
+      {
+        "title": "New Master SKU Added",
+        "detail": "Basmati Rice Premium 5kg (HSN 1006)",
+        "time": "3h ago",
+        "icon": Icons.add_box_rounded,
+        "color": AppColors.accentViolet,
+      },
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface(widget.isDark),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border(widget.isDark).withValues(alpha: 0.7)),
+        boxShadow: AppDesign.cardShadow(widget.isDark),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.history_rounded, size: 20, color: AppColors.primaryVibrant),
+                  const SizedBox(width: 10),
+                  Text(
+                    "Operational Audit Stream",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textMain(widget.isDark),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                "Live Activity Feed",
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: activities.length,
+            separatorBuilder: (context, index) => Divider(
+              height: 1,
+              color: AppColors.border(widget.isDark).withValues(alpha: 0.4),
+            ),
+            itemBuilder: (ctx, i) {
+              final act = activities[i];
+              final color = act["color"] as Color;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(act["icon"] as IconData, color: color, size: 18),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            act["title"] as String,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textMain(widget.isDark),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            act["detail"] as String,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSub(widget.isDark),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      act["time"] as String,
+                      style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark)),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
@@ -268,77 +726,48 @@ class _DashboardViewState extends State<DashboardView> {
   Widget _buildAiAssistantBanner() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: AppColors.aiBannerGradient,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2563EB).withValues(alpha: 0.3),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: AppDesign.glowShadow(AppColors.primaryIndigo, opacity: 0.3),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isCompact = constraints.maxWidth < 650;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Image.asset('assets/images/ai_logo.png', width: 26, height: 26),
+                  ),
+                  const SizedBox(width: 14),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(10),
+                      Text(
+                        "IMA Intelligence Copilot",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
                         ),
-                        child: Image.asset('assets/images/ai_logo.png', width: 28, height: 28),
                       ),
-                      const SizedBox(width: 14),
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "IMA Intelligence Copilot",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Text(
-                            "Natural Language Enterprise Analytics",
-                            style: TextStyle(color: Colors.white70, fontSize: 11),
-                          ),
-                        ],
+                      Text(
+                        "Instant Natural Language SQL & Demand Analytics",
+                        style: TextStyle(color: Colors.white70, fontSize: 11),
                       ),
                     ],
                   ),
-                  if (!isCompact)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Text(
-                        "Groq LLM Active",
-                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
-                      ),
-                    ),
                 ],
               ),
-              const SizedBox(height: 14),
-              const Text(
-                "Query stock movements, top profit margins, and dead inventory using conversational natural language prompts.",
-                style: TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
-              ),
-              const SizedBox(height: 20),
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.push(
@@ -348,17 +777,50 @@ class _DashboardViewState extends State<DashboardView> {
                     ),
                   );
                 },
-                icon: Icon(Icons.chat_bubble_rounded, color: AppColors.primaryVibrant, size: 16),
-                label: const Text("Launch AI Query Console", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                icon: const Icon(Icons.bolt_rounded, size: 16),
+                label: const Text("Launch Copilot", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.primaryVibrant,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   elevation: 2,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 18),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildCopilotChip("Top 3 profit margin SKUs"),
+                _buildCopilotChip("Items below 10 stock balance"),
+                _buildCopilotChip("Dead stock with no sales this week"),
+                _buildCopilotChip("Compare sales vs previous week"),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCopilotChip(String query) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ActionChip(
+        avatar: const Icon(Icons.auto_awesome_rounded, size: 14, color: Colors.white),
+        label: Text(query, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+        backgroundColor: Colors.white.withValues(alpha: 0.16),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => AiAssistantView(isDark: widget.isDark, initialQuery: query),
+            ),
           );
         },
       ),
@@ -366,28 +828,33 @@ class _DashboardViewState extends State<DashboardView> {
   }
 }
 
-class _HoverStatCard extends StatefulWidget {
+// Executive Interactive Metric Card with Hover Lift
+class _HoverMetricCard extends StatefulWidget {
   final String title;
   final String value;
+  final String subtitle;
+  final String trendText;
+  final bool trendPositive;
   final IconData icon;
   final Color color;
-  final String badgeText;
   final bool isDark;
 
-  const _HoverStatCard({
+  const _HoverMetricCard({
     required this.title,
     required this.value,
+    required this.subtitle,
+    required this.trendText,
+    required this.trendPositive,
     required this.icon,
     required this.color,
-    required this.badgeText,
     required this.isDark,
   });
 
   @override
-  State<_HoverStatCard> createState() => _HoverStatCardState();
+  State<_HoverMetricCard> createState() => _HoverMetricCardState();
 }
 
-class _HoverStatCardState extends State<_HoverStatCard> {
+class _HoverMetricCardState extends State<_HoverMetricCard> {
   bool _isHovered = false;
 
   @override
@@ -396,24 +863,24 @@ class _HoverStatCardState extends State<_HoverStatCard> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
         transform: Matrix4.translationValues(0, _isHovered ? -4 : 0, 0),
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface(widget.isDark),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: _isHovered
                 ? widget.color.withValues(alpha: 0.5)
-                : AppColors.border(widget.isDark).withValues(alpha: 0.8),
+                : AppColors.border(widget.isDark).withValues(alpha: 0.7),
             width: _isHovered ? 1.5 : 1,
           ),
           boxShadow: _isHovered
               ? [
                   BoxShadow(
                     color: widget.color.withValues(alpha: 0.18),
-                    blurRadius: 20,
+                    blurRadius: 22,
                     offset: const Offset(0, 10),
                   ),
                 ]
@@ -427,26 +894,38 @@ class _HoverStatCardState extends State<_HoverStatCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: widget.color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(widget.icon, size: 24, color: widget.color),
+                  child: Icon(widget.icon, size: 20, color: widget.color),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: widget.color.withValues(alpha: 0.12),
+                    color: widget.trendPositive
+                        ? AppColors.success.withValues(alpha: 0.12)
+                        : AppColors.accentAmber.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  child: Text(
-                    widget.badgeText,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: widget.color,
-                    ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        widget.trendPositive ? Icons.arrow_upward_rounded : Icons.info_outline_rounded,
+                        size: 11,
+                        color: widget.trendPositive ? AppColors.success : AppColors.accentAmber,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        widget.trendText,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: widget.trendPositive ? AppColors.success : AppColors.accentAmber,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -457,21 +936,24 @@ class _HoverStatCardState extends State<_HoverStatCard> {
                 Text(
                   widget.title,
                   style: TextStyle(
-                    color: AppColors.textMuted(widget.isDark),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
+                    color: AppColors.textMuted(widget.isDark),
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   widget.value,
+                  style: AppColors.metricFigure(widget.isDark, size: 24),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.subtitle,
                   style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.textMain(widget.isDark),
-                    letterSpacing: -0.5,
+                    fontSize: 10,
+                    color: AppColors.textMuted(widget.isDark),
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

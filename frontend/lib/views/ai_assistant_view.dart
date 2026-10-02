@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
 import '../core/theme.dart';
 import '../services/ai_service.dart';
 
@@ -7,7 +9,11 @@ class AiAssistantView extends StatefulWidget {
   final bool isDark;
   final String? initialQuery;
 
-  const AiAssistantView({super.key, required this.isDark, this.initialQuery});
+  const AiAssistantView({
+    super.key,
+    required this.isDark,
+    this.initialQuery,
+  });
 
   @override
   State<AiAssistantView> createState() => _AiAssistantViewState();
@@ -21,11 +27,27 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   final List<Map<String, dynamic>> _messages = [];
   bool _isLoading = false;
 
-  final List<String> _suggestedQueries = [
-    "What were our top 3 selling items in last month?",
-    "Show me items with less than 10 units in stock",
-    "Compare sales between this week and last week",
-    "List products by brand",
+  final List<Map<String, dynamic>> _suggestedPrompts = [
+    {
+      "icon": Icons.star_rounded,
+      "color": AppColors.amber500,
+      "text": "What were our top 5 selling items last month?",
+    },
+    {
+      "icon": Icons.warning_amber_rounded,
+      "color": AppColors.rose500,
+      "text": "Show me items with less than 10 units in stock",
+    },
+    {
+      "icon": Icons.compare_arrows_rounded,
+      "color": AppColors.indigo500,
+      "text": "Compare sales velocity between this week and last week",
+    },
+    {
+      "icon": Icons.account_balance_wallet_rounded,
+      "color": AppColors.emerald500,
+      "text": "What is the total tied-up capital in inventory by category?",
+    },
   ];
 
   @override
@@ -38,15 +60,23 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     }
   }
 
+  @override
+  void dispose() {
+    _queryController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   void _addMessage(String text, bool isUser, {AiResponse? response}) {
     setState(() {
       _messages.add({
         'text': text,
         'isUser': isUser,
         'response': response,
+        'timestamp': DateTime.now(),
       });
     });
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -59,18 +89,19 @@ class _AiAssistantViewState extends State<AiAssistantView> {
   }
 
   Future<void> _handleQuery(String query) async {
-    if (query.trim().isEmpty) return;
+    final clean = query.trim();
+    if (clean.isEmpty) return;
 
-    _addMessage(query, true);
+    _addMessage(clean, true);
     _queryController.clear();
 
     setState(() => _isLoading = true);
 
     try {
-      final response = await _aiService.queryAssistant(query);
+      final response = await _aiService.queryAssistant(clean);
       _addMessage(response.answer, false, response: response);
     } catch (e) {
-      _addMessage("Sorry, I encountered an error: ${e.toString()}", false);
+      _addMessage("Sorry, I encountered an issue querying the database: ${e.toString()}", false);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -78,77 +109,223 @@ class _AiAssistantViewState extends State<AiAssistantView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bg(widget.isDark),
-      appBar: AppBar(
-        title: const Text("ERP Assistant"),
-        backgroundColor: AppColors.surface(widget.isDark),
-        foregroundColor: AppColors.textMain(widget.isDark),
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _messages.isEmpty
-                ? _buildWelcomeState()
-                : ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _messages.length,
-                    itemBuilder: (context, index) {
-                      return _buildChatBubble(_messages[index]);
-                    },
-                  ),
-          ),
-          if (_isLoading)
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
+    final isDark = widget.isDark;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1000),
+        child: Column(
+          children: [
+            // Top Bar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              decoration: BoxDecoration(
+                color: AppColors.surface(isDark),
+                border: Border(bottom: BorderSide(color: AppColors.border(isDark))),
+              ),
+              child: Row(
                 children: [
-                  LinearProgressIndicator(
-                    color: AppColors.primary(widget.isDark), 
-                    backgroundColor: AppColors.primary(widget.isDark).withValues(alpha: 0.1),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.primary(isDark), AppColors.indigo500],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 20),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    "AI is processing your request...", 
-                    style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark), fontStyle: FontStyle.italic)
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              "Groq Enterprise AI Copilot",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.textMain(isDark),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.emerald500.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: const Text(
+                                "Postgres Connected",
+                                style: TextStyle(
+                                  color: AppColors.emerald500,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          "Ask natural questions about sales, inventory velocity, SKU valuations, or revenue.",
+                          style: AppColors.muted(isDark).copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
                   ),
+                  if (_messages.isNotEmpty)
+                    IconButton(
+                      icon: const Icon(Icons.delete_sweep_outlined),
+                      tooltip: "Clear chat",
+                      onPressed: () => setState(() => _messages.clear()),
+                    ),
                 ],
               ),
             ),
-          _buildInputArea(),
-        ],
+
+            // Message Stream
+            Expanded(
+              child: _messages.isEmpty
+                  ? _buildWelcomeState(isDark)
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                      itemCount: _messages.length,
+                      itemBuilder: (context, index) {
+                        return _buildChatBubble(_messages[index], isDark);
+                      },
+                    ),
+            ),
+
+            // Thinking State
+            if (_isLoading)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      "Querying ERP database and synthesizing insights...",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.textMuted(isDark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            // Input Bar
+            _buildInputArea(isDark),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildWelcomeState() {
+  Widget _buildWelcomeState(bool isDark) {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/images/ai_logo.png', width: 100, height: 100),
-            const SizedBox(height: 24),
-            Text("How can I help you today?", 
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
-            const SizedBox(height: 12),
-            Text("Ask questions about your sales, inventory, or stock levels.",
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.primary(isDark).withValues(alpha: 0.15), AppColors.indigo500.withValues(alpha: 0.15)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.auto_awesome_rounded, size: 48, color: AppColors.primary(isDark)),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              "How can I assist your business today?",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textMain(isDark),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Tap any recommended prompt below or type your inquiry in natural language.",
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark))),
-            const SizedBox(height: 32),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: _suggestedQueries.map((query) => ActionChip(
-                label: Text(query, style: const TextStyle(fontSize: 11)),
-                onPressed: () => _handleQuery(query),
-                backgroundColor: AppColors.surface(widget.isDark),
-                labelStyle: TextStyle(color: AppColors.primary(widget.isDark)),
-              )).toList(),
+              style: AppColors.muted(isDark),
+            ),
+            const SizedBox(height: 28),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 3.2,
+                ),
+                itemCount: _suggestedPrompts.length,
+                itemBuilder: (context, index) {
+                  final prompt = _suggestedPrompts[index];
+                  final IconData icon = prompt['icon'];
+                  final Color color = prompt['color'];
+                  final String text = prompt['text'];
+
+                  return InkWell(
+                    onTap: () => _handleQuery(text),
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface(isDark),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border(isDark)),
+                        boxShadow: AppDesign.cardShadow(isDark),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(icon, size: 16, color: color),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              text,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textMain(isDark),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),
@@ -156,7 +333,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     );
   }
 
-  Widget _buildChatBubble(Map<String, dynamic> msg) {
+  Widget _buildChatBubble(Map<String, dynamic> msg, bool isDark) {
     final bool isUser = msg['isUser'] ?? false;
     final AiResponse? response = msg['response'];
     final String text = msg['text'] ?? '';
@@ -165,50 +342,95 @@ class _AiAssistantViewState extends State<AiAssistantView> {
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.9,
+          maxWidth: MediaQuery.of(context).size.width * 0.8,
         ),
         margin: const EdgeInsets.symmetric(vertical: 8),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.primary(widget.isDark) : AppColors.surface(widget.isDark),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            if (!isUser)
-              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 2)),
-          ],
+          color: isUser
+              ? AppColors.primary(isDark)
+              : AppColors.surface(isDark),
+          borderRadius: BorderRadius.circular(18),
+          border: isUser ? null : Border.all(color: AppColors.border(isDark)),
+          boxShadow: AppDesign.cardShadow(isDark),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(text, style: TextStyle(color: isUser ? Colors.white : AppColors.textMain(widget.isDark), fontSize: 13)),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isUser ? Icons.person_rounded : Icons.auto_awesome_rounded,
+                  size: 14,
+                  color: isUser ? Colors.white70 : AppColors.primary(isDark),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  isUser ? "You" : "AI Copilot",
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: isUser ? Colors.white70 : AppColors.primary(isDark),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              text,
+              style: TextStyle(
+                color: isUser ? Colors.white : AppColors.textMain(isDark),
+                fontSize: 14,
+                height: 1.45,
+                fontWeight: isUser ? FontWeight.w500 : FontWeight.w600,
+              ),
+            ),
             if (!isUser && response != null && (response.context ?? '').isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 6.0),
-                child: Text(
-                  response.context!,
-                  style: TextStyle(color: AppColors.textMuted(widget.isDark), fontSize: 11, fontStyle: FontStyle.italic),
+                padding: const EdgeInsets.only(top: 10.0),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    response.context!,
+                    style: TextStyle(
+                      color: AppColors.textMuted(isDark),
+                      fontSize: 11,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
                 ),
               ),
             if (!isUser && response != null && response.data.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16.0),
-                child: response.visualType == 'chart' 
-                  ? _buildBarChart(response.data)
-                  : _buildDataTable(response.data),
+                child: response.visualType == 'chart'
+                    ? _buildBarChart(response.data, isDark)
+                    : _buildDataTable(response.data, isDark),
               ),
           ],
         ),
       ),
-    );
+    ).animate().fadeIn(duration: 250.ms).slideY(begin: 0.05, end: 0);
   }
 
-  Widget _buildBarChart(List<dynamic> data) {
+  Widget _buildBarChart(List<dynamic> data, bool isDark) {
     try {
-      final String labelKey = (data.first as Map).keys.firstWhere((k) => k.toString().contains('name') || k.toString().contains('category') || k.toString().contains('date'), orElse: () => (data.first as Map).keys.first);
-      final String valueKey = (data.first as Map).keys.firstWhere((k) => k.toString().contains('total') || k.toString().contains('qty') || k.toString().contains('amount') || k.toString().contains('count'), orElse: () => (data.first as Map).keys.last);
+      final String labelKey = (data.first as Map).keys.firstWhere(
+        (k) => k.toString().contains('name') || k.toString().contains('category') || k.toString().contains('date'),
+        orElse: () => (data.first as Map).keys.first,
+      );
+      final String valueKey = (data.first as Map).keys.firstWhere(
+        (k) => k.toString().contains('total') || k.toString().contains('qty') || k.toString().contains('amount') || k.toString().contains('count'),
+        orElse: () => (data.first as Map).keys.last,
+      );
 
       final List<BarChartGroupData> groups = [];
-      for (int i = 0; i < data.length && i < 5; i++) {
+      for (int i = 0; i < data.length && i < 6; i++) {
         final double val = double.tryParse(data[i][valueKey].toString()) ?? 0;
         groups.add(
           BarChartGroupData(
@@ -216,17 +438,17 @@ class _AiAssistantViewState extends State<AiAssistantView> {
             barRods: [
               BarChartRodData(
                 toY: val,
-                color: AppColors.primary(widget.isDark),
-                width: 16,
-                borderRadius: const BorderRadius.only(topLeft: Radius.circular(4), topRight: Radius.circular(4)),
-              )
+                color: AppColors.primary(isDark),
+                width: 18,
+                borderRadius: const BorderRadius.only(topLeft: Radius.circular(6), topRight: Radius.circular(6)),
+              ),
             ],
           ),
         );
       }
 
       return Container(
-        height: 200,
+        height: 220,
         padding: const EdgeInsets.only(top: 24, right: 16, left: 8),
         child: BarChart(
           BarChartData(
@@ -242,10 +464,10 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                     final int idx = value.toInt();
                     if (idx < 0 || idx >= data.length) return const SizedBox.shrink();
                     String label = data[idx][labelKey].toString();
-                    if (label.length > 8) label = "${label.substring(0, 5)}...";
+                    if (label.length > 9) label = "${label.substring(0, 7)}...";
                     return Padding(
                       padding: const EdgeInsets.only(top: 8.0),
-                      child: Text(label, style: const TextStyle(fontSize: 8)),
+                      child: Text(label, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w600)),
                     );
                   },
                 ),
@@ -260,34 +482,43 @@ class _AiAssistantViewState extends State<AiAssistantView> {
           ),
         ),
       );
-    } catch (e) {
-      return _buildDataTable(data);
+    } catch (_) {
+      return _buildDataTable(data, isDark);
     }
   }
 
-  Widget _buildDataTable(List<dynamic> data) {
+  Widget _buildDataTable(List<dynamic> data, bool isDark) {
     if (data.isEmpty) return const SizedBox.shrink();
     final columns = (data.first as Map<String, dynamic>).keys.toList();
 
     return Container(
       decoration: BoxDecoration(
-        color: widget.isDark ? Colors.black26 : Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border(widget.isDark)),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border(isDark)),
       ),
+      clipBehavior: Clip.antiAlias,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          headingRowHeight: 35,
-          dataRowMinHeight: 35,
-          dataRowMaxHeight: 35,
-          columnSpacing: 15,
+          headingRowColor: WidgetStateProperty.all(
+            isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+          ),
+          headingTextStyle: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 10,
+            color: AppColors.textMuted(isDark),
+            letterSpacing: 0.5,
+          ),
+          columnSpacing: 18,
           columns: columns.map((col) => DataColumn(
-            label: Text(col.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 10)),
+            label: Text(col.toUpperCase()),
           )).toList(),
           rows: data.take(10).map((row) => DataRow(
             cells: columns.map((col) => DataCell(
-              Text(row[col]?.toString() ?? '-', style: const TextStyle(fontSize: 10)),
+              Text(
+                row[col]?.toString() ?? '-',
+                style: TextStyle(fontSize: 11, color: AppColors.textMain(isDark)),
+              ),
             )).toList(),
           )).toList(),
         ),
@@ -295,12 +526,12 @@ class _AiAssistantViewState extends State<AiAssistantView> {
     );
   }
 
-  Widget _buildInputArea() {
+  Widget _buildInputArea(bool isDark) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface(widget.isDark),
-        border: Border(top: BorderSide(color: AppColors.border(widget.isDark))),
+        color: AppColors.surface(isDark),
+        border: Border(top: BorderSide(color: AppColors.border(isDark))),
       ),
       child: Row(
         children: [
@@ -308,21 +539,38 @@ class _AiAssistantViewState extends State<AiAssistantView> {
             child: TextField(
               controller: _queryController,
               maxLength: 500,
-              style: TextStyle(color: AppColors.textMain(widget.isDark), fontSize: 14),
-              decoration: const InputDecoration(
-                hintText: "Ask anything about your business...",
-                border: InputBorder.none,
+              style: TextStyle(color: AppColors.textMain(isDark), fontSize: 14),
+              decoration: InputDecoration(
+                hintText: "Ask anything about your business, stock or sales velocity...",
+                prefixIcon: Icon(Icons.chat_bubble_outline_rounded, size: 20, color: AppColors.primary(isDark)),
                 counterText: "",
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: AppColors.border(isDark)),
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
               onSubmitted: _handleQuery,
             ),
           ),
-          IconButton(
-            icon: Icon(Icons.send_rounded, color: AppColors.primary(widget.isDark)),
-            onPressed: () => _handleQuery(_queryController.text),
+          const SizedBox(width: 12),
+          SizedBox(
+            height: 50,
+            child: ElevatedButton.icon(
+              onPressed: _isLoading ? null : () => _handleQuery(_queryController.text),
+              icon: const Icon(Icons.send_rounded, size: 18),
+              label: const Text("Ask"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary(isDark),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 }
+
