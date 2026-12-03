@@ -1,7 +1,7 @@
 require('dotenv').config();
 const app = require('./src/app');
-const config = require('./src/config');
-const { initDB } = require('./src/db/schema');
+const config = require('./src/shared/config');
+const { initDB } = require('./src/shared/db/schema');
 
 async function startServer() {
     try {

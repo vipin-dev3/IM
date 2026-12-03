@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/services/ai_service.dart';
+import 'package:frontend/features/ai/services/ai_service.dart';
 
 void main() {
   group('AiService Structure', () {

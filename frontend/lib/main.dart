@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-import 'core/theme.dart';
-import 'layout/saas_layout_screen.dart';
-import 'services/auth_service.dart';
-import 'views/login_page.dart';
-import 'views/store_setup_page.dart';
-import 'views/onboarding_view.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/login_page.dart';
+import 'features/auth/presentation/onboarding_view.dart';
+import 'features/auth/presentation/store_setup_page.dart';
+import 'features/auth/services/auth_service.dart';
+import 'shared/widgets/saas_layout_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,13 +48,12 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
       themeMode: _isDark ? ThemeMode.dark : ThemeMode.light,
       theme: _buildTheme(false),
       darkTheme: _buildTheme(true),
-
       home: StreamBuilder<AuthSession?>(
         stream: _authService.authStateChanges,
         builder: (context, snapshot) {
           Widget currentWidget;
 
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting && _authService.currentSession == null) {
             currentWidget = Scaffold(
               key: const ValueKey('loading'),
               backgroundColor: AppColors.bg(_isDark),
@@ -71,6 +70,10 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
                   toggleTheme: _toggleTheme,
                   onSignIn: () => setState(() => _hasStarted = true),
                   onGetStarted: () => setState(() => _hasStarted = true),
+                  onExploreDemo: () {
+                    _authService.signInAsDemo();
+                    setState(() => _authRefreshKey++);
+                  },
                 );
               } else {
                 currentWidget = LoginPage(
@@ -79,9 +82,13 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
                   authService: _authService,
                   onBackToHome: () => setState(() => _hasStarted = false),
                   onLoginSuccess: () => setState(() => _authRefreshKey++),
+                  onExploreDemo: () {
+                    _authService.signInAsDemo();
+                    setState(() => _authRefreshKey++);
+                  },
                 );
               }
-            } else if (session.storeId == null) {
+            } else if (session.storeId == null && !session.isDemo) {
               currentWidget = StoreSetupPage(
                 key: ValueKey('store_setup_$_authRefreshKey'),
                 isDark: _isDark,
@@ -90,7 +97,7 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
               );
             } else {
               currentWidget = SaasLayoutScreen(
-                key: const ValueKey('saas_layout'),
+                key: ValueKey('saas_layout_${session.isDemo ? 'demo' : 'live'}'),
                 isDark: _isDark,
                 toggleTheme: _toggleTheme,
                 onLogout: _onLogout,
@@ -113,15 +120,14 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
           );
         },
       ),
-
       debugShowCheckedModeBanner: false,
     );
   }
 
   ThemeData _buildTheme(bool isDark) {
-    final baseTextTheme = isDark 
-      ? Typography.material2021().white 
-      : Typography.material2021().black;
+    final baseTextTheme = isDark
+        ? Typography.material2021().white
+        : Typography.material2021().black;
 
     return ThemeData(
       useMaterial3: true,
@@ -167,4 +173,3 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
     );
   }
 }
-

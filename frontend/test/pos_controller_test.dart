@@ -1,8 +1,5 @@
-// test/pos_controller_test.dart
-
 import 'package:flutter_test/flutter_test.dart';
-// Note: Adjust the import path based on your exact app name
-import 'package:frontend/controllers/pos_controller.dart'; 
+import 'package:frontend/features/pos/controllers/pos_controller.dart';
 
 void main() {
   // We use a 'group' to keep our POS tests organized

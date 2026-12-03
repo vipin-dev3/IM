@@ -1,18 +1,12 @@
 process.env.ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET || 'test_access_secret_123';
 process.env.REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || 'test_refresh_secret_123';
 
-const authService = require('../src/services/auth.service');
-const pool = require('../src/db/pool');
+const authService = require('../src/modules/auth/auth.service');
+const pool = require('../src/shared/db/pool');
 const jwt = require('jsonwebtoken');
 
-// Mock database pool
-jest.mock('../src/db/pool', () => ({
-    query: jest.fn()
-}));
-
-// Mock email service
-jest.mock('../src/services/email.service', () => ({
-    sendVerificationEmail: jest.fn().mockResolvedValue(true)
+jest.mock('../src/shared/db/pool', () => ({
+    query: jest.fn(),
 }));
 
 describe('Auth Service', () => {
@@ -43,7 +37,7 @@ describe('Auth Service', () => {
         const userData = { fullName: 'John Doe', email: 'john@example.com', password: 'password123' };
 
         pool.query.mockResolvedValueOnce({
-            rows: [{ id: 1, full_name: 'John Doe', email: 'john@example.com', role: 'owner', created_at: new Date() }]
+            rows: [{ id: 1, full_name: 'John Doe', email: 'john@example.com', role: 'owner', created_at: new Date() }],
         });
 
         const user = await authService.createUser(userData);

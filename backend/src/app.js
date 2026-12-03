@@ -5,14 +5,19 @@ const helmet = require('helmet');
 const path = require('path');
 const fs = require('fs');
 
-const storeRoutes = require('./routes/storeRoutes');
-const hsnRoutes = require('./routes/hsnRoutes');
-const inventoryRoutes = require('./routes/inventoryRoutes');
-const invoiceRoutes = require('./routes/invoiceRoutes');
-const posRoutes = require('./routes/posRoutes');
-const productRoutes = require('./routes/productRoutes');
-const aiRoutes = require('./routes/aiRoutes');
-const { authenticateToken } = require('./middleware/auth');
+const { authenticateToken } = require('./shared/middleware/auth');
+
+const authRoutes = require('./modules/auth/auth.routes');
+const storeRoutes = require('./modules/store/store.routes');
+const hsnRoutes = require('./modules/inventory/hsn.routes');
+const inventoryRoutes = require('./modules/inventory/inventory.routes');
+const productRoutes = require('./modules/inventory/product.routes');
+const invoiceRoutes = require('./modules/invoices/invoice.routes');
+const posRoutes = require('./modules/pos/pos.routes');
+const suppliersRoutes = require('./modules/suppliers/supplier.routes');
+const customersRoutes = require('./modules/customers/customer.routes');
+const analyticsRoutes = require('./modules/analytics/analytics.routes');
+const aiRoutes = require('./modules/ai/ai.routes');
 
 const app = express();
 
@@ -28,12 +33,12 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '5mb' }));
 
-// Auth Routes
-app.use('/api/auth', require('./routes/authRoutes'));
+// Public Auth Routes
+app.use('/api/auth', authRoutes);
 
-// Protected Routes
+// Protected Feature Module Routes
 app.use('/api', authenticateToken);
 app.use('/api/store', storeRoutes);
 app.use('/api/products', productRoutes);
@@ -41,13 +46,15 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/hsn', hsnRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/pos', posRoutes);
+app.use('/api/suppliers', suppliersRoutes);
+app.use('/api/customers', customersRoutes);
+app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
 
 // Static Web Hosting (Serve Flutter Web Application)
 const webBuildPath = path.join(__dirname, '../../frontend/build/web');
 if (fs.existsSync(webBuildPath)) {
     app.use(express.static(webBuildPath));
-    // SPA fallback without path-to-regexp collision (Compatible with Express 4 and 5)
     app.use((req, res, next) => {
         if (req.method === 'GET' && !req.path.startsWith('/api')) {
             return res.sendFile(path.join(webBuildPath, 'index.html'));
@@ -65,7 +72,7 @@ app.use((err, req, res, next) => {
         success: false,
         message: err.message,
         code: err.code || 'ERR500',
-        stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
+        stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
     });
 });
 

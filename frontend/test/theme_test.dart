@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/core/theme.dart';
+import 'package:frontend/core/theme/app_theme.dart';
 
 void main() {
   // We avoid using GoogleFonts in this specific test to prevent asset loading errors in CI/CLI

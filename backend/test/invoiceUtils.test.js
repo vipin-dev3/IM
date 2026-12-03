@@ -1,4 +1,4 @@
-const { buildInvoiceHtml } = require('../src/utils/invoice');
+const { buildInvoiceHtml } = require('../src/modules/invoices/invoice.util');
 
 describe('Invoice Utilities', () => {
     const mockInvoice = {
@@ -19,9 +19,9 @@ describe('Invoice Utilities', () => {
                 applied_vat_rate: 18,
                 tax_value: 180.00,
                 sales_value: 1000.00,
-                line_total: 1180.00
-            }
-        ]
+                line_total: 1180.00,
+            },
+        ],
     };
 
     test('buildInvoiceHtml should generate a valid HTML string containing key details', () => {
