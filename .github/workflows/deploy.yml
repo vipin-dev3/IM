@@ -41,15 +41,12 @@ jobs:
           cache: true
 
       - name: Install Frontend Dependencies
-        working-directory: ./frontend
         run: flutter pub get
 
       - name: Run Frontend Tests
-        working-directory: ./frontend
         run: flutter test
 
       - name: Build Flutter Web App
-        working-directory: ./frontend
         env:
           API_URL: ${{ vars.API_URL || secrets.API_URL }}
         run: |
@@ -64,5 +61,5 @@ jobs:
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./frontend/build/web
+          publish_dir: ./build/web
           force_orphan: true

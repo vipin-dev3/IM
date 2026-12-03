@@ -52,7 +52,7 @@ app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
 
 // Static Web Hosting (Serve Flutter Web Application)
-const webBuildPath = path.join(__dirname, '../../frontend/build/web');
+const webBuildPath = path.join(__dirname, '../../build/web');
 if (fs.existsSync(webBuildPath)) {
     app.use(express.static(webBuildPath));
     app.use((req, res, next) => {

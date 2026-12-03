@@ -18,6 +18,7 @@ build/
 .pub-cache/
 .pub/
 **/*.mocks.dart
+!test/auth_service_test.mocks.dart
 
 # Android
 .kotlin/
