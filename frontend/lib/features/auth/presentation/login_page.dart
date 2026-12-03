@@ -117,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final title = _isSignUpMode ? 'Create Account' : 'Welcome to IMA';
+    final title = _isSignUpMode ? 'Create Account' : 'Welcome to IM';
     final actionLabel = _isSignUpMode ? 'Create Account' : 'Sign In';
 
     return Scaffold(
@@ -161,24 +161,22 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 12),
 
                     Container(
-                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryVibrant.withValues(alpha: 0.3),
-                            blurRadius: 20,
-                            offset: const Offset(0, 6),
+                            color: AppColors.primaryVibrant.withValues(alpha: 0.35),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
                           ),
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(18),
                         child: Image.asset(
                           'assets/images/app_icon.png',
-                          height: 52,
-                          width: 52,
+                          height: 76,
+                          width: 76,
                         ),
                       ),
                     ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.8, 0.8)),

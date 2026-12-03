@@ -1,4 +1,4 @@
-# IMA • Intelligent Retail ERP, POS & Inventory OS
+# IM • Inventory Management, Retail ERP & POS Suite
 
 A full-stack, feature-modular enterprise **Inventory Management**, **Point-of-Sale (POS)**, **Procurement**, **Customer CRM**, **GST Compliance**, and **AI Business Intelligence** web and cross-platform application.
 

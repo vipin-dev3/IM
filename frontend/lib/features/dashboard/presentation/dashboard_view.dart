@@ -759,7 +759,7 @@ class _DashboardViewState extends State<DashboardView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "IMA Intelligence Copilot",
+                        "IM Intelligence Copilot",
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,

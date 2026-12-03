@@ -106,7 +106,7 @@ function buildInvoiceHtml(invoice) {
 <body>
     <div class="top">
         <div>
-            <h1>Smart Inventory</h1>
+            <h1>IM • Inventory Management</h1>
             <div class="muted">Billing Invoice</div>
         </div>
         <div>

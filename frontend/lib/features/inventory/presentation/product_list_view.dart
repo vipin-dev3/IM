@@ -58,7 +58,7 @@ class _ProductListViewState extends State<ProductListView> {
     );
 
     final path = await downloadExportFile(
-      fileName: 'ima-catalog-export.csv',
+      fileName: 'im-catalog-export.csv',
       bytes: convert.utf8.encode(csv),
       mimeType: 'text/csv',
     );

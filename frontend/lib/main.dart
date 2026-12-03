@@ -44,7 +44,7 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'IMA - Intelligent Retail ERP & POS',
+      title: 'IM - Inventory Management',
       themeMode: _isDark ? ThemeMode.dark : ThemeMode.light,
       theme: _buildTheme(false),
       darkTheme: _buildTheme(true),

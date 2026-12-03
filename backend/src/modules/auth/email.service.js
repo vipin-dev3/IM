@@ -32,7 +32,7 @@ class EmailService {
             console.log('\n' + '='.repeat(60));
             console.log('📧 VERIFICATION EMAIL (LOCAL CONSOLE MODE)');
             console.log(`TO: ${email}`);
-            console.log('SUBJECT: Verify Your Email - IMA ERP');
+            console.log('SUBJECT: Verify Your Email - IM (Inventory Management)');
             console.log(`LINK: ${verificationLink}`);
             console.log('='.repeat(60) + '\n');
             return true;
@@ -42,7 +42,7 @@ class EmailService {
             await this.transporter.sendMail({
                 from: process.env.EMAIL_FROM || process.env.BREVO_SMTP_LOGIN,
                 to: email,
-                subject: 'Verify Your Email - IMA ERP',
+                subject: 'Verify Your Email - IM (Inventory Management)',
                 html: `
                     <p>Hi,</p>
                     <p>Please verify your email by clicking the link below:</p>

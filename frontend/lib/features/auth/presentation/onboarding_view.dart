@@ -181,9 +181,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
@@ -194,17 +192,17 @@ class _OnboardingViewState extends State<OnboardingView> {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(10),
                     child: Image.asset(
                       'assets/images/app_icon.png',
-                      height: 28,
-                      width: 28,
+                      height: 40,
+                      width: 40,
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  "IMA",
+                  "IM",
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
@@ -224,7 +222,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                     ),
                   ),
                   child: const Text(
-                    "ERP & POS",
+                    "INVENTORY MANAGEMENT",
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -1270,7 +1268,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             onPressed: widget.onGetStarted,
             icon: const Icon(Icons.arrow_forward_rounded, size: 20),
             label: const Text(
-              "Launch IMA Workspace Now",
+              "Launch IM Workspace Now",
               style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
             ),
           ),
@@ -1299,7 +1297,7 @@ class _OnboardingViewState extends State<OnboardingView> {
               ),
               const SizedBox(width: 10),
               Text(
-                "IMA • Inventory Management Application",
+                "IM • Inventory Management",
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

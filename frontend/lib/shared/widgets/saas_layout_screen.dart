@@ -464,7 +464,7 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
           Row(
             children: [
               Text(
-                "IMA Suite",
+                "IM Suite",
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -818,15 +818,13 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
                     borderRadius: BorderRadius.circular(10),
-                    boxShadow: AppDesign.glowShadow(AppColors.primaryVibrant, opacity: 0.2),
+                    boxShadow: AppDesign.glowShadow(AppColors.primaryVibrant, opacity: 0.25),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: Image.asset('assets/images/app_icon.png', height: 24, width: 24),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.asset('assets/images/app_icon.png', height: 34, width: 34),
                   ),
                 ),
                 if (!_isSidebarCollapsed) ...[
@@ -837,9 +835,9 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "IMA ERP",
+                          "IM",
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 18,
                             fontWeight: FontWeight.w900,
                             color: AppColors.textMain(widget.isDark),
                             letterSpacing: -0.5,
@@ -852,12 +850,12 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
-                            "ENTERPRISE",
+                            "INVENTORY MGMT",
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 8.5,
                               fontWeight: FontWeight.w900,
                               color: AppColors.primaryVibrant,
-                              letterSpacing: 0.8,
+                              letterSpacing: 0.6,
                             ),
                           ),
                         ),
@@ -1013,14 +1011,14 @@ class _SaasLayoutScreenState extends State<SaasLayoutScreen> {
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.asset('assets/images/app_icon.png', height: 44, width: 44),
+                            child: Image.asset('assets/images/app_icon.png', height: 50, width: 50),
                           ),
                           const SizedBox(height: 10),
                           const Text(
-                            "IMA Retail Suite",
+                            "IM • Inventory Management",
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.w900,
                             ),
                           ),
