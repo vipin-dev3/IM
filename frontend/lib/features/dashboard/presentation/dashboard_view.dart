@@ -752,7 +752,7 @@ class _DashboardViewState extends State<DashboardView> {
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Image.asset('assets/images/ai_logo.png', width: 26, height: 26),
+                    child: const Icon(Icons.query_stats_rounded, color: Colors.white, size: 26),
                   ),
                   const SizedBox(width: 14),
                   const Column(
@@ -816,7 +816,7 @@ class _DashboardViewState extends State<DashboardView> {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ActionChip(
-        avatar: const Icon(Icons.auto_awesome_rounded, size: 14, color: Colors.white),
+        avatar: const Icon(Icons.bar_chart_rounded, size: 14, color: Colors.white),
         label: Text(query, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
         backgroundColor: Colors.white.withValues(alpha: 0.16),
         side: BorderSide(color: Colors.white.withValues(alpha: 0.25)),

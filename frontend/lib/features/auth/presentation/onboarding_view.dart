@@ -49,7 +49,7 @@ class _OnboardingViewState extends State<OnboardingView> {
     {
       'title': 'AI Natural Language Copilot',
       'tag': 'INTELLIGENT AI',
-      'icon': Icons.psychology_rounded,
+      'icon': Icons.query_stats_rounded,
       'color': const Color(0xFF8B5CF6),
       'desc': 'Ask complex business questions in plain English: "Which items had lowest turnover this month?" powered by Groq LLM.',
       'metrics': ['Groq LLM Powered', 'Sales Trend Queries', 'Dead Stock Detection'],
@@ -334,7 +334,7 @@ class _OnboardingViewState extends State<OnboardingView> {
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.primaryVibrant),
+                Icon(Icons.layers_rounded, size: 16, color: AppColors.primaryVibrant),
                 SizedBox(width: 8),
                 Text(
                   "Next-Gen Retail OS • Web & Cloud Edition",
@@ -821,7 +821,7 @@ class _OnboardingViewState extends State<OnboardingView> {
       {
         'title': 'AI Natural Language Copilot',
         'desc': 'Query your retail sales, inventory velocity, and reorder forecasts using conversational English powered by Groq LLM.',
-        'icon': Icons.smart_toy_rounded,
+        'icon': Icons.insights_rounded,
         'badge': 'GROQ AI',
       },
       {

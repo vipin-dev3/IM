@@ -136,7 +136,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
+              child: const Icon(Icons.query_stats_rounded, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -260,7 +260,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                 ),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.auto_awesome_rounded, size: 48, color: AppColors.primary(isDark)),
+              child: Icon(Icons.query_stats_rounded, size: 48, color: AppColors.primary(isDark)),
             ),
             const SizedBox(height: 20),
             Text(
@@ -371,7 +371,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  isUser ? Icons.person_rounded : Icons.auto_awesome_rounded,
+                  isUser ? Icons.person_rounded : Icons.analytics_rounded,
                   size: 14,
                   color: isUser ? Colors.white70 : AppColors.primary(isDark),
                 ),
