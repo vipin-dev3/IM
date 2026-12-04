@@ -177,7 +177,7 @@ class AiService {
 
       return AiResponse(
         answer: 'Total recorded invoice revenue is ₹${totalRevenue.toStringAsFixed(2)} across ${demo.invoices.length} invoices.',
-        context: 'Demo BI Engine • Ranked by units cleared in POS',
+        context: 'Demo Insights Engine • Ranked by units cleared at Billing Desk',
         visualType: 'chart',
         chartable: true,
         data: rows,

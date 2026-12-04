@@ -442,7 +442,7 @@ class _ProductListViewState extends State<ProductListView> {
                     children: [
                       Row(
                         children: [
-                          Text("Master Catalog", style: AppColors.h2(widget.isDark)),
+                          Text("Product Catalog", style: AppColors.h2(widget.isDark)),
                           const SizedBox(width: 10),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -458,7 +458,7 @@ class _ProductListViewState extends State<ProductListView> {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text("Search, inspect, and update retail master inventory items.", style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark))),
+                      Text("Search, inspect, and update catalog inventory items.", style: TextStyle(fontSize: 12, color: AppColors.textMuted(widget.isDark))),
                     ],
                   ),
                   if (!isMobile)

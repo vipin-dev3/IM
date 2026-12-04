@@ -219,7 +219,7 @@ class _ReportsViewState extends State<ReportsView> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
-                            "Reports, GST Filing & Audit Log",
+                            "Reports & Tax Audit Log",
                             style: AppColors.h1(isDark).copyWith(fontSize: isMobile ? 20 : 26),
                           ),
                         ),
@@ -227,7 +227,7 @@ class _ReportsViewState extends State<ReportsView> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "Portfolio valuation, GSTR-1 HSN tax breakdown, and operational audit trail.",
+                      "Portfolio valuation, monthly tax code breakdown, and operational audit trail.",
                       style: AppColors.muted(isDark),
                     ),
                   ],
@@ -256,7 +256,7 @@ class _ReportsViewState extends State<ReportsView> {
               children: [
                 _modeButton('valuation', 'Portfolio Valuation', Icons.pie_chart_rounded, isDark),
                 const SizedBox(width: 10),
-                _modeButton('gst_summary', 'GSTR-1 Tax Summary (${_gstSummary.length})', Icons.account_balance_rounded, isDark),
+                _modeButton('gst_summary', 'Monthly Tax Summary (${_gstSummary.length})', Icons.account_balance_rounded, isDark),
                 const SizedBox(width: 10),
                 _modeButton('audit_logs', 'Activity Audit Log (${_auditLogs.length})', Icons.security_rounded, isDark),
               ],
@@ -444,7 +444,7 @@ class _ReportsViewState extends State<ReportsView> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('HSN-Wise GST Tax Summary (GSTR-1 Ready)', style: AppColors.h2(isDark)),
+                  Text('Category & Tax Code Summary', style: AppColors.h2(isDark)),
                   const SizedBox(height: 4),
                   Text(
                     'Taxable Value: ₹${totalTaxable.toStringAsFixed(2)} • Total CGST+SGST Liability: ₹${totalTax.toStringAsFixed(2)}',
@@ -476,7 +476,7 @@ class _ReportsViewState extends State<ReportsView> {
                   color: AppColors.textMain(isDark),
                 ),
                 columns: const [
-                  DataColumn(label: Text('HSN CODE')),
+                  DataColumn(label: Text('TAX CODE')),
                   DataColumn(label: Text('GST %')),
                   DataColumn(label: Text('QTY SOLD')),
                   DataColumn(label: Text('TAXABLE VALUE')),
@@ -522,7 +522,7 @@ class _ReportsViewState extends State<ReportsView> {
         children: [
           Text('System Security & Activity Audit Trail', style: AppColors.h2(isDark)),
           const SizedBox(height: 4),
-          Text('Immutable log of inventory adjustments, POS checkouts, PO receipts, and store updates.', style: AppColors.muted(isDark)),
+          Text('Immutable log of inventory adjustments, Billing Desk checkouts, Purchase Order receipts, and store updates.', style: AppColors.muted(isDark)),
           const SizedBox(height: 20),
           if (_auditLogs.isEmpty)
             Padding(

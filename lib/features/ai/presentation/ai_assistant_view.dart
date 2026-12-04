@@ -147,7 +147,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                   Row(
                     children: [
                       Text(
-                        "Groq Enterprise AI Copilot",
+                        "IM Insights Assistant",
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -377,7 +377,7 @@ class _AiAssistantViewState extends State<AiAssistantView> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  isUser ? "You" : "AI Copilot",
+                  isUser ? "You" : "Insights Assistant",
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,

@@ -525,7 +525,7 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      "Historical register of completed POS transactions, customer invoices, and fiscal GST receipts.",
+                      "Historical register of completed Billing Desk transactions, customer invoices, and fiscal tax receipts.",
                       style: AppColors.muted(isDark),
                     ),
                   ],
@@ -547,7 +547,7 @@ class _InvoiceHistoryViewState extends State<InvoiceHistoryView> {
             runSpacing: 16,
             children: [
               _metricTile("Gross Invoiced", "₹${totalBilled.toStringAsFixed(0)}", "${_invoices.length} invoices issued", Icons.account_balance_rounded, AppColors.emerald500, isDark, isMobile ? double.infinity : 220),
-              _metricTile("Avg Order Size", "₹${avgOrderVal.toStringAsFixed(0)}", "Per POS transaction", Icons.shopping_basket_outlined, AppColors.indigo500, isDark, isMobile ? double.infinity : 220),
+              _metricTile("Avg Order Size", "₹${avgOrderVal.toStringAsFixed(0)}", "Per checkout order", Icons.shopping_basket_outlined, AppColors.indigo500, isDark, isMobile ? double.infinity : 220),
               _metricTile("Items Cleared", "$totalItemsSold units", "Across all receipts", Icons.layers_outlined, const Color(0xFF0EA5E9), isDark, isMobile ? double.infinity : 220),
             ],
           ).animate().fadeIn(duration: 400.ms, delay: 100.ms),

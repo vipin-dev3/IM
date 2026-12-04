@@ -444,7 +444,7 @@ class _AddProductViewState extends State<AddProductView> {
                       Expanded(
                         child: _buildTextField(
                           controller: _hsnCtrl,
-                          label: "HSN Tax Code",
+                          label: "Tax Code",
                           icon: Icons.receipt_long_outlined,
                         ),
                       ),

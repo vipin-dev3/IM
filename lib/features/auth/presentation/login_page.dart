@@ -196,7 +196,7 @@ class _LoginPageState extends State<LoginPage> {
                     Text(
                       _isSignUpMode
                           ? "Join the retail management workspace"
-                          : "Sign in to access your inventory & POS",
+                          : "Sign in to access your catalog & Billing Desk",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textMuted(widget.isDark),
@@ -391,7 +391,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "Try POS, Purchase Orders, CRM, & Reports instantly without a backend.",
+                        "Try Billing Desk, Purchase Orders, Directory, & Reports instantly without a backend.",
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark)),
                       ),

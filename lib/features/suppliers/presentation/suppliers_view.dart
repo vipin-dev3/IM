@@ -381,7 +381,7 @@ class _SuppliersViewState extends State<SuppliersView> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Manage wholesale vendors, issue restock POs, and auto-receive inbound shipments into inventory.',
+                      'Manage wholesale vendors, issue Purchase Orders, and auto-receive inbound shipments into inventory.',
                       style: AppColors.muted(isDark),
                     ),
                   ],
@@ -542,7 +542,7 @@ class _SuppliersViewState extends State<SuppliersView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${s['po_count'] ?? 0} POs Issued', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted(isDark))),
+                  Text('${s['po_count'] ?? 0} Orders Issued', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted(isDark))),
                   Text(
                     '₹${(double.tryParse(s['total_purchased']?.toString() ?? '') ?? 0).toStringAsFixed(0)}',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppColors.textMain(isDark)),

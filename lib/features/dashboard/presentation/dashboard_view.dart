@@ -294,7 +294,7 @@ class _DashboardViewState extends State<DashboardView> {
               isDark: widget.isDark,
             ),
             _HoverMetricCard(
-              title: "Master SKUs",
+              title: "Catalog SKUs",
               value: "$_totalProducts",
               subtitle: "Registered Product Codes",
               trendText: "Active in Catalog",
@@ -618,15 +618,15 @@ class _DashboardViewState extends State<DashboardView> {
         "color": AppColors.success,
       },
       {
-        "title": "Incoming Stock-In Logged",
+        "title": "Incoming Stock Received",
         "detail": "Batch #78 • 25 Units received for Grocery",
         "time": "1h ago",
         "icon": Icons.move_to_inbox_rounded,
         "color": AppColors.primaryVibrant,
       },
       {
-        "title": "New Master SKU Added",
-        "detail": "Basmati Rice Premium 5kg (HSN 1006)",
+        "title": "New Catalog SKU Added",
+        "detail": "Basmati Rice Premium 5kg (Tax 1006)",
         "time": "3h ago",
         "icon": Icons.add_box_rounded,
         "color": AppColors.accentViolet,
@@ -759,7 +759,7 @@ class _DashboardViewState extends State<DashboardView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "IM Intelligence Copilot",
+                        "IM Business Insights",
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -767,7 +767,7 @@ class _DashboardViewState extends State<DashboardView> {
                         ),
                       ),
                       Text(
-                        "Instant Natural Language SQL & Demand Analytics",
+                        "Instant Natural Language Queries & Demand Analytics",
                         style: TextStyle(color: Colors.white70, fontSize: 11),
                       ),
                     ],
@@ -784,7 +784,7 @@ class _DashboardViewState extends State<DashboardView> {
                   );
                 },
                 icon: const Icon(Icons.bolt_rounded, size: 16),
-                label: const Text("Launch Copilot", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                label: const Text("Open Insights", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.primaryVibrant,

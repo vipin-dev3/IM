@@ -31,15 +31,15 @@ class _OnboardingViewState extends State<OnboardingView> {
 
   final List<Map<String, dynamic>> _modules = [
     {
-      'title': 'High-Speed POS Billing',
-      'tag': 'POINT OF SALE',
+      'title': 'High-Speed Billing Desk',
+      'tag': 'BILLING DESK',
       'icon': Icons.point_of_sale_rounded,
       'color': const Color(0xFF2563EB),
       'desc': 'Scan barcodes, adjust item discounts, calculate exact GST/CGST splits, and generate professional tax invoices in under 3 seconds.',
       'metrics': ['0.2s Barcode Lookup', 'Instant Print/Download', 'Split Cash/Card'],
     },
     {
-      'title': 'Real-Time Stock & Batch Intake',
+      'title': 'Real-Time Stock & Batch Receiving',
       'tag': 'INVENTORY ENGINE',
       'icon': Icons.inventory_2_rounded,
       'color': const Color(0xFF0284C7),
@@ -47,19 +47,19 @@ class _OnboardingViewState extends State<OnboardingView> {
       'metrics': ['Threshold Alerts', 'Batch Receiving', 'Auto Reconciliation'],
     },
     {
-      'title': 'AI Natural Language Copilot',
-      'tag': 'INTELLIGENT AI',
+      'title': 'Natural Language Insights Assistant',
+      'tag': 'SMART INSIGHTS',
       'icon': Icons.query_stats_rounded,
       'color': const Color(0xFF8B5CF6),
-      'desc': 'Ask complex business questions in plain English: "Which items had lowest turnover this month?" powered by Groq LLM.',
-      'metrics': ['Groq LLM Powered', 'Sales Trend Queries', 'Dead Stock Detection'],
+      'desc': 'Ask complex business questions in plain English: "Which items had lowest turnover this month?" using local semantic retrieval.',
+      'metrics': ['Semantic Retrieval', 'Sales Trend Queries', 'Dead Stock Detection'],
     },
     {
-      'title': 'GST & HSN Tax Master Engine',
+      'title': 'Tax Rules & Compliance Engine',
       'tag': 'COMPLIANCE',
       'icon': Icons.account_balance_rounded,
       'color': const Color(0xFF10B981),
-      'desc': 'Centralized HSN code management with automated tax category assignments (0%, 5%, 12%, 18%, 28%) and auditable invoicing records.',
+      'desc': 'Centralized tax code management with automated bracket assignments (0%, 5%, 12%, 18%, 28%) and auditable invoicing records.',
       'metrics': ['100% Tax Compliant', 'Automated SGST/CGST', 'Audit Ready'],
     },
   ];
@@ -355,7 +355,7 @@ class _OnboardingViewState extends State<OnboardingView> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
             child: Text(
-              "Intelligent Retail ERP & Instant POS for High-Growth Commerce",
+              "Intelligent Retail Suite & Instant Billing Desk for High-Growth Commerce",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: isDesktop ? 48 : (isTablet ? 36 : 28),
@@ -373,7 +373,7 @@ class _OnboardingViewState extends State<OnboardingView> {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: Text(
-              "Unify multi-item catalog management, lightning-fast barcode POS billing, automated GST & HSN invoicing, and natural language AI business forecasting in one seamless web platform.",
+              "Unify multi-item catalog management, lightning-fast barcode billing, automated tax rules invoicing, and natural language business forecasting in one seamless web platform.",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: isDesktop ? 16 : 14,
@@ -451,9 +451,9 @@ class _OnboardingViewState extends State<OnboardingView> {
   Widget _buildStatsStrip(bool isDesktop) {
     final stats = [
       {'val': '0 ms', 'label': 'Offline-First Sync', 'sub': 'Hive local database engine'},
-      {'val': '100%', 'label': 'GST & HSN Compliant', 'sub': 'Automated CGST/SGST/IGST'},
+      {'val': '100%', 'label': 'Tax Rules Compliant', 'sub': 'Automated CGST/SGST/IGST'},
       {'val': '99.9%', 'label': 'Cloud Availability', 'sub': 'PostgreSQL & Express core'},
-      {'val': 'AI Core', 'label': 'Natural Querying', 'sub': 'Groq LLM Sales Analytics'},
+      {'val': 'Insights', 'label': 'Natural Querying', 'sub': 'Local Semantic Sales Analytics'},
     ];
 
     return Container(
@@ -646,7 +646,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                               ),
                               const SizedBox(width: 10),
                               Text(
-                                "Live POS Checkout Stream",
+                                "Live Billing Checkout Stream",
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
@@ -807,22 +807,22 @@ class _OnboardingViewState extends State<OnboardingView> {
         'badge': 'AUTOMATED',
       },
       {
-        'title': 'High-Speed POS & Billing',
-        'desc': 'Lightning-fast cashier terminal with keyboard barcode scanning, cart calculations, and instant receipt generation.',
+        'title': 'High-Speed Billing Desk',
+        'desc': 'Lightning-fast cashier counter with keyboard barcode scanning, cart calculations, and instant receipt generation.',
         'icon': Icons.point_of_sale_rounded,
         'badge': 'INSTANT',
       },
       {
-        'title': 'Tax & HSN Master Management',
+        'title': 'Tax Rules Management',
         'desc': 'Comprehensive GST tax tier assignment (0% to 28%), itemized CGST/SGST breakdowns, and compliant tax invoice numbering.',
         'icon': Icons.account_balance_rounded,
-        'badge': 'GST READY',
+        'badge': 'TAX READY',
       },
       {
-        'title': 'AI Natural Language Copilot',
-        'desc': 'Query your retail sales, inventory velocity, and reorder forecasts using conversational English powered by Groq LLM.',
+        'title': 'Natural Language Insights',
+        'desc': 'Query your retail sales, inventory velocity, and reorder forecasts using conversational English with instant read-only SQL.',
         'icon': Icons.insights_rounded,
-        'badge': 'GROQ AI',
+        'badge': 'INSIGHTS',
       },
       {
         'title': 'Invoice Archive & HTML Print',
@@ -1146,7 +1146,7 @@ class _OnboardingViewState extends State<OnboardingView> {
       {'title': 'Flutter Web & App', 'desc': 'Compiled with high performance WebAssembly / CanvasKit for fluid 60FPS UI.'},
       {'title': 'Node.js & Express', 'desc': 'Lightweight MVC micro-services with JWT authentication & rate limiting.'},
       {'title': 'PostgreSQL Database', 'desc': 'ACID-compliant relational store with foreign key integrity & indexing.'},
-      {'title': 'Groq LLM Engine', 'desc': 'Ultra-fast sub-second AI inference for conversational catalog analytics.'},
+      {'title': 'Semantic Query Engine', 'desc': 'Local MiniLM embeddings for fast, private conversational catalog analytics.'},
     ];
 
     return Container(

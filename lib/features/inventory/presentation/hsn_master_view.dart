@@ -81,7 +81,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
           builder: (context, setModalState) {
             return AlertDialog(
               backgroundColor: AppColors.surface(widget.isDark),
-              title: Text(existingHsn == null ? 'Register New HSN Code' : 'Update Tax Profile', style: Theme.of(context).textTheme.titleLarge),
+              title: Text(existingHsn == null ? 'Register New Tax Rule' : 'Update Tax Rule', style: Theme.of(context).textTheme.titleLarge),
               content: SingleChildScrollView(
                 child: SizedBox(
                   width: 500,
@@ -134,7 +134,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                         controller: codeController, 
                         style: TextStyle(color: AppColors.textMain(widget.isDark)), 
                         decoration: InputDecoration(
-                          labelText: 'Government HSN Code *', 
+                          labelText: 'Tax Code *', 
                           labelStyle: TextStyle(color: AppColors.textMuted(widget.isDark))
                         ),
                       ),
@@ -234,7 +234,7 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                         Navigator.of(ctx).pop();
                         _fetchHsnData();
                       } else {
-                        if (mounted) AppFeedback.showError(context, "Failed to save HSN.");
+                        if (mounted) AppFeedback.showError(context, "Failed to save tax rule.");
                         setModalState(() => isSaving = false);
                       }
                     } catch (e) {
@@ -264,10 +264,10 @@ class _HsnMasterViewState extends State<HsnMasterView> {
           spacing: 16,
           runSpacing: 16,
           children: [
-            Text("Tax & HSN Master", style: Theme.of(context).textTheme.headlineLarge),
+            Text("Tax Rules", style: Theme.of(context).textTheme.headlineLarge),
             ElevatedButton.icon(
               icon: const Icon(Icons.add_rounded),
-              label: const Text("New HSN Entry"),
+              label: const Text("New Tax Rule"),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.primary, 
                 foregroundColor: Theme.of(context).colorScheme.onPrimary, 
@@ -289,9 +289,9 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                     children: [
                       Icon(Icons.account_balance_rounded, size: 64, color: AppColors.border(widget.isDark)),
                       const SizedBox(height: 16),
-                      Text("No active HSN codes found.", style: TextStyle(fontSize: 18, color: AppColors.textMuted(widget.isDark))),
+                      Text("No active tax rules found.", style: TextStyle(fontSize: 18, color: AppColors.textMuted(widget.isDark))),
                       const SizedBox(height: 8),
-                      Text("Click 'New HSN Entry' to populate government tax profiles.", style: TextStyle(color: AppColors.textMuted(widget.isDark))),
+                      Text("Click 'New Tax Rule' to configure tax brackets.", style: TextStyle(color: AppColors.textMuted(widget.isDark))),
                     ],
                   )
                 )
@@ -425,8 +425,8 @@ class _HsnMasterViewState extends State<HsnMasterView> {
                           dataRowMinHeight: 60,
                           dataRowMaxHeight: 60,
                           columns: [
-                            DataColumn(label: Text('HSN ID', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
-                            DataColumn(label: Text('HSN CODE', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
+                            DataColumn(label: Text('RULE ID', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
+                            DataColumn(label: Text('TAX CODE', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
                             DataColumn(label: Text('CATEGORY', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
                             DataColumn(label: Text('SUB TYPE', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),
                             DataColumn(label: Text('UQC', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textMuted(widget.isDark), fontSize: 12))),

@@ -46,7 +46,7 @@ class _CustomersViewState extends State<CustomersView> {
     } catch (_) {
       if (mounted) {
         setState(() => _isLoading = false);
-        AppFeedback.showError(context, 'Failed to load CRM customer directory.');
+        AppFeedback.showError(context, 'Failed to load Customer Directory.');
       }
     }
   }
@@ -64,7 +64,7 @@ class _CustomersViewState extends State<CustomersView> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface(widget.isDark),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(existing == null ? 'Register CRM Customer' : 'Update Customer Ledger', style: AppColors.h2(widget.isDark)),
+        title: Text(existing == null ? 'Register Customer' : 'Update Customer Ledger', style: AppColors.h2(widget.isDark)),
         content: SizedBox(
           width: 440,
           child: Form(
@@ -159,7 +159,7 @@ class _CustomersViewState extends State<CustomersView> {
             child: orders.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text('No POS invoices recorded for this customer yet.', style: AppColors.muted(widget.isDark)),
+                    child: Text('No billing invoices recorded for this customer yet.', style: AppColors.muted(widget.isDark)),
                   )
                 : SizedBox(
                     height: 300,
@@ -232,7 +232,7 @@ class _CustomersViewState extends State<CustomersView> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Text(
-                            'Customer CRM & Loyalty Ledger',
+                            'Customer Directory & Loyalty',
                             style: AppColors.h1(isDark).copyWith(fontSize: isMobile ? 20 : 26),
                           ),
                         ),
@@ -240,7 +240,7 @@ class _CustomersViewState extends State<CustomersView> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Track loyal shoppers, automatic POS reward points, store credit balances, and lifetime spend.',
+                      'Track loyal shoppers, automatic reward points, store credit balances, and lifetime spend.',
                       style: AppColors.muted(isDark),
                     ),
                   ],
@@ -266,7 +266,7 @@ class _CustomersViewState extends State<CustomersView> {
             spacing: 16,
             runSpacing: 16,
             children: [
-              _kpi('Registered Profiles', '${_customers.length}', 'Active CRM accounts', Icons.people_outline_rounded, AppColors.indigo500, isDark, isMobile),
+              _kpi('Registered Profiles', '${_customers.length}', 'Active customer accounts', Icons.people_outline_rounded, AppColors.indigo500, isDark, isMobile),
               _kpi('Loyalty Points Pool', '$totalPoints pts', '1 pt earned per ₹100', Icons.stars_rounded, AppColors.amber500, isDark, isMobile),
               _kpi('Outstanding Dues', '₹${totalDues.toStringAsFixed(0)}', 'Pending store credit', Icons.account_balance_wallet_outlined, AppColors.rose500, isDark, isMobile),
             ],
@@ -278,7 +278,7 @@ class _CustomersViewState extends State<CustomersView> {
             controller: _searchCtrl,
             onChanged: (v) => setState(() => _search = v),
             decoration: const InputDecoration(
-              hintText: 'Search customers by name, phone, or CRM code...',
+              hintText: 'Search customers by name, phone, or ID...',
               prefixIcon: Icon(Icons.search_rounded),
             ),
           ),

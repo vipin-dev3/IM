@@ -875,7 +875,7 @@ class _PosViewState extends State<PosView> {
               dropdownColor: AppColors.surface(widget.isDark),
               style: TextStyle(fontSize: 12, color: AppColors.textMain(widget.isDark)),
               decoration: InputDecoration(
-                labelText: 'Quick Select CRM Customer (Optional)',
+                labelText: 'Quick Select Directory Customer (Optional)',
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 filled: true,
                 fillColor: AppColors.inputBg(widget.isDark),
@@ -1346,7 +1346,7 @@ class _PaymentModalState extends State<_PaymentModal> {
                       const SizedBox(height: 10),
                       Text("Card Reader Connected", style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textMain(widget.isDark))),
                       const SizedBox(height: 4),
-                      Text("Tap, insert or swipe customer card on POS terminal", style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark))),
+                      Text("Tap, insert or swipe customer card on card terminal", style: TextStyle(fontSize: 11, color: AppColors.textMuted(widget.isDark))),
                     ],
                   ),
                 ),
