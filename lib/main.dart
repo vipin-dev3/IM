@@ -170,6 +170,22 @@ class _ProductCatalogAppState extends State<ProductCatalogApp> {
         labelStyle: TextStyle(color: AppColors.textMuted(isDark)),
         hintStyle: TextStyle(color: AppColors.textMuted(isDark)),
       ),
+      dataTableTheme: DataTableThemeData(
+        headingRowColor: WidgetStateProperty.all(
+          isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+        ),
+        headingTextStyle: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: isDark ? AppColors.darkTextMain : AppColors.slate700,
+          letterSpacing: 0.4,
+        ),
+        dataTextStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: AppColors.textMain(isDark),
+        ),
+      ),
     );
   }
 }

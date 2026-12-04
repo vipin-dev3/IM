@@ -22,8 +22,8 @@ class AppColors {
 
   // Design System Colors (Light)
   static const Color textPrimary = Color(0xFF1F2937);
-  static const Color textSecondary = Color(0xFF6B7280);
-  static const Color textMutedColor = Color(0xFF9CA3AF);
+  static const Color textSecondary = Color(0xFF4B5563);
+  static const Color textMutedColor = Color(0xFF64748B);
   static const Color darkGold = Color(0xFFB8860B);
 
   static const Color slate50 = Color(0xFFF8FAFC);
@@ -59,7 +59,7 @@ class AppColors {
   static Color borderSubtle(bool isDark) => isDark ? const Color(0xFF26334D) : const Color(0xFFE2E8F0);
   static Color inputBg(bool isDark) => isDark ? darkInput : slate100;
 
-  static Color primary(bool isDark) => primaryBlue;
+  static Color primary(bool isDark) => isDark ? primaryBlue : primaryVibrant;
   static const Color successColor = Color(0xFF10B981);
   static const Color warningColor = Color(0xFFF59E0B);
   static const Color dangerColor = Color(0xFFEF4444);

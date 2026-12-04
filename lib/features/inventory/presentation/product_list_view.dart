@@ -537,8 +537,12 @@ class _ProductListViewState extends State<ProductListView> {
                         child: ChoiceChip(
                           label: Text(status),
                           selected: isSelected,
-                          selectedColor: AppColors.primaryVibrant,
-                          backgroundColor: AppColors.inputBg(widget.isDark),
+                          showCheckmark: false,
+                          color: WidgetStateProperty.resolveWith((states) =>
+                              states.contains(WidgetState.selected) ? AppColors.primaryVibrant : AppColors.inputBg(widget.isDark)),
+                          side: BorderSide(
+                            color: isSelected ? AppColors.primaryVibrant : AppColors.border(widget.isDark),
+                          ),
                           labelStyle: TextStyle(
                             color: isSelected ? Colors.white : AppColors.textMain(widget.isDark),
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,

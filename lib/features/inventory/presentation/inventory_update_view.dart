@@ -687,9 +687,8 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                                     spacing: 6,
                                     children: [1, 5, 10, 25, 50, 100].map((delta) {
                                       return ActionChip(
-                                        label: Text("+$delta", style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
-                                        backgroundColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                                        labelStyle: TextStyle(color: AppColors.primary(isDark)),
+                                        label: Text("+$delta", style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary(isDark))),
+                                        color: WidgetStateProperty.all(AppColors.inputBg(isDark)),
                                         side: BorderSide(color: AppColors.border(isDark)),
                                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
                                         onPressed: () => _addQuickQty(delta),

@@ -464,7 +464,17 @@ class _ReportsViewState extends State<ReportsView> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: DataTable(
-                headingRowColor: WidgetStateProperty.all(isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC)),
+                headingRowColor: WidgetStateProperty.all(isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+                headingTextStyle: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? AppColors.darkTextMain : AppColors.slate700,
+                  letterSpacing: 0.4,
+                ),
+                dataTextStyle: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textMain(isDark),
+                ),
                 columns: const [
                   DataColumn(label: Text('HSN CODE')),
                   DataColumn(label: Text('GST %')),

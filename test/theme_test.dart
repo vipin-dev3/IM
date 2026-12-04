@@ -13,6 +13,7 @@ void main() {
       expect(AppColors.surface(isDark), Colors.white);
       expect(AppColors.textMain(isDark), AppColors.textPrimary);
       expect(AppColors.border(isDark), AppColors.slate200);
+      expect(AppColors.primary(isDark), AppColors.primaryVibrant);
     });
 
     test('Color accessors return correct values based on isDark (Dark Mode)', () {
@@ -21,6 +22,7 @@ void main() {
       expect(AppColors.surface(isDark), AppColors.darkSurface);
       expect(AppColors.textMain(isDark), AppColors.darkTextMain);
       expect(AppColors.border(isDark), AppColors.darkBorder);
+      expect(AppColors.primary(isDark), AppColors.primaryBlue);
     });
   });
 

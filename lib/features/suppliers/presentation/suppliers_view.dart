@@ -628,8 +628,11 @@ class _SuppliersViewState extends State<SuppliersView> {
                   runSpacing: 6,
                   children: items.map((item) {
                     return Chip(
-                      label: Text('${item['product_name']} × ${item['qty']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                      backgroundColor: AppColors.surfaceSubtle(isDark),
+                      label: Text(
+                        '${item['product_name']} × ${item['qty']}',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMain(isDark)),
+                      ),
+                      color: WidgetStateProperty.all(AppColors.surfaceSubtle(isDark)),
                       side: BorderSide(color: AppColors.border(isDark)),
                     );
                   }).toList(),

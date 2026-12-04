@@ -671,8 +671,12 @@ class _PosViewState extends State<PosView> {
                 child: ChoiceChip(
                   label: Text(cat),
                   selected: isSelected,
-                  selectedColor: AppColors.primaryVibrant,
-                  backgroundColor: AppColors.surface(widget.isDark),
+                  showCheckmark: false,
+                  color: WidgetStateProperty.resolveWith((states) =>
+                      states.contains(WidgetState.selected) ? AppColors.primaryVibrant : AppColors.surface(widget.isDark)),
+                  side: BorderSide(
+                    color: isSelected ? AppColors.primaryVibrant : AppColors.border(widget.isDark),
+                  ),
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.white : AppColors.textMain(widget.isDark),
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
