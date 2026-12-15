@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Publish Release (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Verify backend lint and tests
+        working-directory: ./backend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Verify frontend analysis and tests
+        run: |
+          flutter pub get
+          dart analyze --fatal-infos
+          flutter test
+
+      - name: Build Flutter Web release bundle
+        run: |
+          flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+          mkdir -p dist
+          tar -czf "dist/im-web-${{ github.ref_name }}.tar.gz" -C build/web .
+          sha256sum "dist/im-web-${{ github.ref_name }}.tar.gz" > dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/im-web-${{ github.ref_name }}.tar.gz
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
