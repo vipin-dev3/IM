@@ -477,7 +477,7 @@ class _InventoryUpdateViewState extends State<InventoryUpdateView> {
                               const SizedBox(height: 12),
                               DropdownButtonFormField<String>(
                                 isExpanded: true,
-                                value: _selectedProductCode,
+                                initialValue: _selectedProductCode,
                                 dropdownColor: AppColors.surface(isDark),
                                 style: TextStyle(color: AppColors.textMain(isDark)),
                                 decoration: const InputDecoration(labelText: "Select Specific Variant *"),

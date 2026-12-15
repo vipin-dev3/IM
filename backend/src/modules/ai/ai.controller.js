@@ -58,7 +58,7 @@ exports.handleNaturalLanguageQuery = async (req, res) => {
             res.json({
                 answer: finalAnswer,
                 context: aiResponse.context || null,
-                visualType: aiResponse.visualType || (Boolean(aiResponse.chartable) ? 'chart' : 'table'),
+                visualType: aiResponse.visualType || (aiResponse.chartable ? 'chart' : 'table'),
                 chartable: Boolean(aiResponse.chartable) && dbResult.rows.length > 1,
                 data: dbResult.rows,
                 query: sql,

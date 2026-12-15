@@ -40,14 +40,14 @@ exports.lookupHsn = async (req, res) => {
         const suggestion = HSN_MASTER_DEFAULTS[code] || HSN_MASTER_DEFAULTS[prefix];
         if (suggestion) return res.json({ ...suggestion, is_suggestion: true });
 
-        if (process.env.GROQ_API_KEY) {
-            const aiSuggestion = await aiService.analyzeHsnCode(code, productName, gstRate);
-            if (aiSuggestion) return res.json({ ...aiSuggestion, is_suggestion: true, is_ai: true });
-        }
-
         if (code.startsWith('85')) return res.json({ category: 'Electrical/Electronics', product_sub_type: '', uqc: 'PCS' });
         if (code.startsWith('61') || code.startsWith('62')) return res.json({ category: 'Clothing/Apparel', product_sub_type: '', uqc: 'PCS' });
         if (code.startsWith('22')) return res.json({ category: 'Beverages', product_sub_type: '', uqc: 'BTL' });
+
+        if (productName) {
+            const ruleSuggestion = await aiService.analyzeHsnCode(code, productName, gstRate);
+            if (ruleSuggestion) return res.json({ ...ruleSuggestion, is_suggestion: true });
+        }
 
         res.status(404).json({ error: 'HSN code details not found in system. Please enter manually.' });
     } catch (err) {

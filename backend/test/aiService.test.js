@@ -16,6 +16,7 @@ describe('AI Service (Rule-based)', () => {
 
         expect(response).toHaveProperty('sql');
         expect(response).toHaveProperty('explanation');
+        expect(response).toHaveProperty('answer', 'Showing all products');
         expect(response).toHaveProperty('chartable');
     });
 

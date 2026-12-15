@@ -17,7 +17,7 @@ exports.generateSqlFromNL = async (prompt, storeId, role = 'store_manager') => {
     const context = template.buildContext(params);
     const explanation = context.replace(/^Showing\s+/i, '');
 
-    return { sql, context, explanation, chartable: Boolean(template.chartable) };
+    return { sql, context, explanation, answer: context, chartable: Boolean(template.chartable) };
 };
 
 const CATEGORY_KEYWORDS = {
@@ -38,7 +38,7 @@ function guessCategory(text) {
     return 'Other';
 }
 
-exports.analyzeHsnCode = async (hsnCode, productContext = '', gstRate = '') => {
+exports.analyzeHsnCode = async (hsnCode, productContext = '', _gstRate = '') => {
     const category = guessCategory(productContext);
     const lowerContext = (productContext || '').toLowerCase();
 
