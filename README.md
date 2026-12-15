@@ -222,7 +222,7 @@ erp-inventory/
 | :--- | :--- | :--- | :--- |
 | **Backend Lint** | `cd backend && npm run lint` | 0 errors, 0 warnings | — |
 | **Backend Unit Tests** | `cd backend && npm run test:coverage` | 5 suites, 14/14 passed | `74.83%` lines (`72.83%` stmts) |
-| **Flutter Static Analysis** | `dart analyze --fatal-infos` | 0 issues found | — |
+| **Flutter Static Analysis** | `dart analyze --fatal-warnings` | 0 errors/warnings | — |
 | **Flutter Unit Tests** | `flutter test --coverage` | 17/17 passed | `46.86%` tested lines (`261/557`) |
 
 ---

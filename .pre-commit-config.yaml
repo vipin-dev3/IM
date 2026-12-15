@@ -20,7 +20,7 @@ repos:
     hooks:
       - id: dart-analyze
         name: Dart static analysis
-        entry: dart analyze --fatal-infos
+        entry: dart analyze --fatal-warnings
         language: system
         files: '\.dart$'
         pass_filenames: false

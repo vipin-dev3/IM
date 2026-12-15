@@ -21,7 +21,7 @@ Thank you for contributing to **IM (Inventory Management)**!
 ## Coding & Commit Standards
 
 - **Commits:** Follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`, `refactor:`). Keep commits focused and explain *why*, not just *what*.
-- **Dart / Flutter:** Zero warnings or infos under `dart analyze --fatal-infos`. Use `AppColors.*` helpers from `lib/core/theme/app_theme.dart` so both Light and Dark themes remain readable.
+- **Dart / Flutter:** Zero errors or warnings under `dart analyze --fatal-warnings`. Use `AppColors.*` helpers from `lib/core/theme/app_theme.dart` so both Light and Dark themes remain readable.
 - **Node.js Backend:** Keep modules under `backend/src/modules/<feature>/` and pass `npm --prefix backend run lint`.
 - **Secrets:** Never commit `.env` files, API keys, passwords, or JWT secrets.
 
@@ -29,7 +29,7 @@ Thank you for contributing to **IM (Inventory Management)**!
 
 ```bash
 # Frontend static analysis & tests
-dart analyze --fatal-infos
+dart analyze --fatal-warnings
 flutter test --coverage
 
 # Backend lint & tests

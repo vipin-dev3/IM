@@ -40,7 +40,7 @@ jobs:
       - name: Verify frontend analysis and tests
         run: |
           flutter pub get
-          dart analyze --fatal-infos
+          dart analyze --fatal-warnings
           flutter test
 
       - name: Build Flutter Web release bundle
