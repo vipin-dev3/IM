@@ -37,4 +37,6 @@ yarn-error.log*
 scratch/
 backend/scratch/
 backend/logs/
+coverage/
+backend/coverage/
 
